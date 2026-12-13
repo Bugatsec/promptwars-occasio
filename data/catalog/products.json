@@ -1,1 +1,665 @@
-[]
+[
+ {
+  "id": "p_ferrero_rocher_16",
+  "name": "Ferrero Rocher Chocolate, 16 pcs box",
+  "brand": "Ferrero",
+  "category": "hamper_food",
+  "price": 409,
+  "unit": "box",
+  "pack": "200 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/118214/ferrero-rocher-chocolate-16-pcs-box/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "chocolate",
+   "premium",
+   "wedding",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_cadbury_celebrations_172",
+  "name": "Celebrations Assorted Chocolate Gift Pack",
+  "brand": "Cadbury",
+  "category": "hamper_food",
+  "price": 183,
+  "unit": "box",
+  "pack": "172.4 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/cadbury-celebrations/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "chocolate",
+   "festive",
+   "kids",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_lindt_lindor_cornet_200",
+  "name": "Lindor Assorted Chocolate Balls Cornet",
+  "brand": "Lindt",
+  "category": "hamper_food",
+  "price": 800,
+  "unit": "box",
+  "pack": "200 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40146396/lindt-lindor-balls-assorted-cornet-200-g",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "chocolate",
+   "premium",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_lindt_lindor_milk_37",
+  "name": "Lindor Milk Chocolate pouch",
+  "brand": "Lindt",
+  "category": "hamper_food",
+  "price": 195,
+  "unit": "pouch",
+  "pack": "37 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/100583977/lindt-chocolate-lindor-milk-37-g-pouch",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "chocolate",
+   "premium",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_haldiram_soan_papdi_250",
+  "name": "Soan Papdi",
+  "brand": "Haldiram's",
+  "category": "hamper_food",
+  "price": 70,
+  "unit": "pouch",
+  "pack": "250 g",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/271824/haldirams-soan-papdi-250-g-pouch",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_haldiram_triple_treat",
+  "name": "Triple Treat gift box",
+  "brand": "Haldiram's",
+  "category": "hamper_food",
+  "price": 150,
+  "unit": "box",
+  "pack": "410 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/haldirams/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg",
+   "budget",
+   "wedding"
+  ]
+ },
+ {
+  "id": "p_haldiram_royal_heritage",
+  "name": "Gift Pack Royal Heritage",
+  "brand": "Haldiram's",
+  "category": "hamper_food",
+  "price": 725,
+  "unit": "box",
+  "pack": "2.17 kg",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/haldirams/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg",
+   "wedding",
+   "premium"
+  ]
+ },
+ {
+  "id": "p_bikano_uphar",
+  "name": "Gift Pack Uphar (Rasgulla + Khatta Meetha)",
+  "brand": "Bikano",
+  "category": "hamper_food",
+  "price": 150,
+  "unit": "pack",
+  "pack": "500 g + 200 g",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40043737/bikano-gift-pack-uphar-1-pc",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_bikano_abhinandan",
+  "name": "Abhinandan assorted sweets and namkeen",
+  "brand": "Bikano",
+  "category": "hamper_food",
+  "price": 240,
+  "unit": "box",
+  "pack": "530 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/bikano/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg"
+  ]
+ },
+ {
+  "id": "p_bikano_shahi_nazrana",
+  "name": "Gift Pack Shahi Nazrana",
+  "brand": "Bikano",
+  "category": "hamper_food",
+  "price": 590,
+  "unit": "box",
+  "pack": "",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/bikano/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "sweet",
+   "festive",
+   "veg",
+   "wedding",
+   "premium"
+  ]
+ },
+ {
+  "id": "p_happilo_dove",
+  "name": "Dry Fruit Celebration Gift Box, Dove",
+  "brand": "Happilo",
+  "category": "hamper_food",
+  "price": 199,
+  "unit": "box",
+  "pack": "107 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40318862/happilo-happilo-dry-fruit-celebration-gift-box-dove-107g-107-g/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "dryfruit",
+   "festive",
+   "budget",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_happilo_earth",
+  "name": "Dry Fruit Celebrations Gift Box, Earth",
+  "brand": "Happilo",
+  "category": "hamper_food",
+  "price": 799,
+  "unit": "box",
+  "pack": "350 g",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40279073/happilo-dry-fruit-celebrations-gift-box-earth-premium-healthy-nutritious-assorted-350-g",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "dryfruit",
+   "premium",
+   "wedding",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_happilo_saturn",
+  "name": "Dry Fruit Celebrations Gift Box, Saturn",
+  "brand": "Happilo",
+  "category": "hamper_food",
+  "price": 1349,
+  "unit": "box",
+  "pack": "500 g",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40279076/happilo-dry-fruit-celebrations-gift-box-saturn-premium-healthy-nutritious-assorted-500-g",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "dryfruit",
+   "premium",
+   "wedding"
+  ]
+ },
+ {
+  "id": "p_nutraj_leafy_whispers",
+  "name": "Wishes Leafy Whispers dry fruit gift box",
+  "brand": "Nutraj",
+  "category": "hamper_food",
+  "price": 519,
+  "unit": "box",
+  "pack": "300 g",
+  "store": "Nutraj",
+  "url": "https://www.nutraj.com/products/nutraj-wishes-leafy-wispers-300g-diwali-gift-box-gb-152",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "dryfruit",
+   "festive",
+   "wedding",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_iris_musk_elixir_jar",
+  "name": "Musk Elixir taper jar candle",
+  "brand": "Iris",
+  "category": "hamper_gift",
+  "price": 129,
+  "unit": "jar",
+  "pack": "110 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/iris/candles-match-box/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "candle",
+   "festive",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_iris_black_oudh_113",
+  "name": "Black Oudh fragrance jar candle, Amber collection",
+  "brand": "Iris",
+  "category": "hamper_gift",
+  "price": 716,
+  "unit": "jar",
+  "pack": "113 g",
+  "store": "Pepperfry",
+  "url": "https://www.pepperfry.com/product/jar-candle-fragrance-black-oudh-113g-amber-collection-2206917.html",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "candle",
+   "premium",
+   "wedding",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_ugaoo_jade_mini",
+  "name": "Jade Mini Congratulations plant gift hamper",
+  "brand": "Ugaoo",
+  "category": "hamper_gift",
+  "price": 549,
+  "unit": "hamper",
+  "pack": "",
+  "store": "Ugaoo",
+  "url": "https://ugaoo.com/products/jade-mini-congratulations-gift-hamper",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "plant",
+   "eco",
+   "premium",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_ugaoo_philodendron_thank_you",
+  "name": "Philodendron Golden Thank You plant gift hamper",
+  "brand": "Ugaoo",
+  "category": "hamper_gift",
+  "price": 575,
+  "unit": "hamper",
+  "pack": "",
+  "store": "Ugaoo",
+  "url": "https://ugaoo.com/products/philodendron-golden-thank-you-gift-hamper",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "plant",
+   "eco",
+   "wedding",
+   "corporate"
+  ]
+ },
+ {
+  "id": "p_hof_diya_red_gold_4",
+  "name": "Handcrafted clay diya, red and gold",
+  "brand": "House of Festivals",
+  "category": "return_gift",
+  "price": 79,
+  "unit": "set",
+  "pack": "4 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40317838/house-of-festivals-traditional-clay-diya-round-red-gold-4-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "festive",
+   "wedding",
+   "budget",
+   "veg"
+  ]
+ },
+ {
+  "id": "p_hof_diya_ganpati_4",
+  "name": "Ganpati embedded clay diya",
+  "brand": "House of Festivals",
+  "category": "return_gift",
+  "price": 89,
+  "unit": "set",
+  "pack": "4 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40317814/house-of-festivals-ganpati-embedded-clay-diya-round-red-blue-4-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "festive",
+   "wedding",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_iris_green_tea_jar",
+  "name": "Green Tea and Bamboo glass jar candle",
+  "brand": "Iris",
+  "category": "return_gift",
+  "price": 79,
+  "unit": "jar",
+  "pack": "85 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/iris/candles-match-box/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "candle",
+   "budget",
+   "corporate",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_cadbury_celebrations_ret",
+  "name": "Celebrations Assorted Chocolate Gift Pack (return gift)",
+  "brand": "Cadbury",
+  "category": "return_gift",
+  "price": 183,
+  "unit": "box",
+  "pack": "172.4 g",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/cadbury-celebrations/gift-boxes/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "chocolate",
+   "kids",
+   "festive",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_mansaa_copper_fairy_10m",
+  "name": "USB copper string fairy lights, warm white",
+  "brand": "Mansaa",
+  "category": "decor",
+  "price": 169,
+  "unit": "pc",
+  "pack": "10 m, 100 LED",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40200470/mansaa-usb-copper-string-fairy-lights-10-m-100-led-warm-white-for-decoration-1-pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "lights",
+   "wedding",
+   "festive"
+  ]
+ },
+ {
+  "id": "p_halonix_bliss_cool_white",
+  "name": "Bliss rice light, USB, cool white",
+  "brand": "Halonix",
+  "category": "decor",
+  "price": 129,
+  "unit": "pc",
+  "pack": "10 m, 100 LED",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40355263/halonix-bliss-rice-light-decorative-light-fairy-light-usb-powered-string-light-diwali-light-cool-white-pack-1-diwali-lights-for-decoration-for-home-1-pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "lights",
+   "festive",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_mansaa_pixel_10m",
+  "name": "Pixel LED lights, 8 modes, multicolour",
+  "brand": "Mansaa",
+  "category": "decor",
+  "price": 79,
+  "unit": "pc",
+  "pack": "10 m",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40228615/mansaa-pixel-led-lights-with-8-modes-multicolour-automatic-blinking-10-m-1-pc",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "lights",
+   "kids",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_lexton_party_string_pink",
+  "name": "Decorative party string LED light with adapter, pink",
+  "brand": "Lexton",
+  "category": "decor",
+  "price": 249,
+  "unit": "pc",
+  "pack": "10 m",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40226930/lexton-decorative-party-string-led-light-with-adapter-10-m-pink-1-pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "lights",
+   "kids",
+   "wedding"
+  ]
+ },
+ {
+  "id": "p_hof_diya_antique_6",
+  "name": "Antique look clay diya, bronze and silver",
+  "brand": "House of Festivals",
+  "category": "decor",
+  "price": 89,
+  "unit": "set",
+  "pack": "6 pcs",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40317847/house-of-festivals-antique-look-clay-diya-round-bronze-silver-6-pcs",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "festive",
+   "wedding",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_shubhkart_ghee_diyas_20",
+  "name": "Tejas hand-crafted puja ghee diyas",
+  "brand": "Shubhkart",
+  "category": "decor",
+  "price": 179,
+  "unit": "pack",
+  "pack": "20 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40317519/shubhkart-tejas-hand-crafted-puja-ghee-diyas-20-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "festive",
+   "wedding",
+   "veg"
+  ]
+ },
+ {
+  "id": "p_cherishx_balloons_blue_50",
+  "name": "Metallic balloons, blue",
+  "brand": "CherishX",
+  "category": "decor",
+  "price": 59,
+  "unit": "pack",
+  "pack": "50 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40257022/cherishxcom-metallic-balloons-for-birthday-decorations-baby-showers-bachelorette-party-supplies-blue-50-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "balloons",
+   "kids",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_hankley_balloons_black_50",
+  "name": "Premium metallic balloons, black",
+  "brand": "Hankley",
+  "category": "decor",
+  "price": 99,
+  "unit": "pack",
+  "pack": "50 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40206366/hankley-premium-balloons-metallic-black-50-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "balloons",
+   "corporate",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_partypropz_balloons_multi_50",
+  "name": "Multicolour metallic balloons",
+  "brand": "Party Propz",
+  "category": "decor",
+  "price": 129,
+  "unit": "pack",
+  "pack": "50 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40358967/party-propz-multicolour-metallic-balloons-50-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "balloons",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_cs_balloons_red_white_50",
+  "name": "Metallic balloons, red and white",
+  "brand": "Creative Space",
+  "category": "decor",
+  "price": 99,
+  "unit": "pack",
+  "pack": "50 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/40324298/cs-birthday-party-metalic-balloon-red-white-50-pcs/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "balloons",
+   "kids",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_chuk_meal_plate_4cp_25",
+  "name": "Bagasse meal plate, 4 compartment",
+  "brand": "Chuk",
+  "category": "tableware",
+  "price": 199,
+  "unit": "pack",
+  "pack": "25 pcs",
+  "store": "BigBasket",
+  "url": "https://bigbasket.com/pd/40197860/chuk-disposable-meal-plate-4-compartment-25-pcs",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "eco",
+   "budget",
+   "veg"
+  ]
+ },
+ {
+  "id": "p_chuk_snack_plate_15cm_25",
+  "name": "Bagasse snack plate, 15 cm",
+  "brand": "Chuk",
+  "category": "tableware",
+  "price": 99,
+  "unit": "pack",
+  "pack": "25 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/chuk/disposable-cups-plates/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "eco",
+   "budget"
+  ]
+ },
+ {
+  "id": "p_agrileaf_areca_set_50",
+  "name": "Areca palm leaf plates, bowls, spoons and forks",
+  "brand": "Agrileaf",
+  "category": "tableware",
+  "price": 329,
+  "unit": "pack",
+  "pack": "50 pcs",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pb/agrileaf/disposable-cups-plates/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "eco",
+   "wedding",
+   "veg"
+  ]
+ },
+ {
+  "id": "p_classmate_a4_172_x3",
+  "name": "Notebook A4 long, single line, 172 pages",
+  "brand": "Classmate",
+  "category": "stationery",
+  "price": 153.27,
+  "unit": "pack",
+  "pack": "3 notebooks",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/1204297/classmate-notebook-a4-ruled-single-line-long-172-pages-3x1pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "corporate",
+   "budget",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_classmate_a4_140_x3",
+  "name": "Notebook A4, single line, 140 pages",
+  "brand": "Classmate",
+  "category": "stationery",
+  "price": 111,
+  "unit": "pack",
+  "pack": "3 notebooks",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/1204298/classmate-notebook-a4-single-line-ruled-140-pages-3x1pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "corporate",
+   "budget",
+   "kids"
+  ]
+ },
+ {
+  "id": "p_classmate_king_172_x3",
+  "name": "Notebook king size, single line, 172 pages",
+  "brand": "Classmate",
+  "category": "stationery",
+  "price": 118.17,
+  "unit": "pack",
+  "pack": "3 notebooks",
+  "store": "BigBasket",
+  "url": "https://www.bigbasket.com/pd/1204299/classmate-notebook-king-size-single-line-ruled-172-pages-3x1pc/",
+  "checkedOn": "2026-12-14",
+  "tags": [
+   "corporate",
+   "budget",
+   "kids"
+  ]
+ }
+]

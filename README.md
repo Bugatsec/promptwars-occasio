@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-74_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-96_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -105,6 +105,19 @@ Occasio is a web app where you describe an occasion (what, when, how many guests
 - 💾 **My plans**: saved in your browser, with no account and no server storage
 - 📤 **Export**: copy as Markdown, download `.md`, print
 - 😄 **Error screens with a sense of humour**, with the real reason always shown underneath
+
+### New in Occasio 2.0: real prices, real products, real vendors
+
+- 🏷️ **Curated real-price catalog** (`data/catalog/`): **101 vendors** (venues, caterers, decorators, photographers) across Mumbai, Delhi NCR, Bengaluru, Pune, Jaipur, Hyderabad and Raipur, plus **38 branded products** (Ferrero, Cadbury, Lindt, Haldiram's, Bikano, Happilo, Nutraj, Iris, Ugaoo, Chuk, Classmate…). Each entry has its published price, a source link and a "checked on" date.
+- 🔎 **Sourcing step** (code, no extra model call): picks the city's vendors (venues too small for your guest count are left out), the products your occasion needs, and builds a **starter hamper** to your per-hamper budget.
+- 🧮 **Truth from data**: agents may *cite* a listing, but code **recomputes** every cited amount (price × quantity) and every sourced hamper's unit cost. A model can't misquote a listed price, and every correction is shown in the feed.
+- ✅ **New code checks**: unknown listing id, price below a vendor's published minimum, venue capacity, hamper items over unit cost.
+- 🏷️ **Budget badges**: each line is either **Listed** (store/vendor, link, date) or **AI estimate**, with a "₹X of ₹Y backed by real listings" summary.
+- 🎁 **Branded hampers you can edit**: real items with links; **swap** any item and totals recompute instantly in the browser.
+- 📇 **Vendors tab**: a shortlist per category with price range, capacity and source, plus a **Request a quote** message (copy or email draft).
+- 📅 **Calendar export (.ics)** of the schedule and checklist deadlines.
+
+> **Honesty note:** listing prices are what each public page showed on the date given. They are **not quotations**: Occasio drafts the quote request for you to send. Cities outside the catalog fall back to clearly labelled AI estimates. Check links with `node scripts/verify-catalog.mjs`.
 
 ## 5. Meet the Agent Trio
 
@@ -330,7 +343,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 74 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 96 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -469,7 +482,7 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test               # 74 tests
+npm test               # 96 tests
 npm run test:coverage  # coverage report
 npm run lint           # ESLint, zero warnings
 npm run typecheck
@@ -524,7 +537,7 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 
 **Assumptions made**
 - Start and end times are *guest* hours; the venue is assumed available 2 h before for setup and 1 h after for teardown, unless you say otherwise.
-- Costs are **planning estimates** (each shows its basis), not vendor quotes. INR is the default currency; "today" is computed in IST.
+- Costs are **planning estimates** (each shows its basis) unless a line is badged **Listed**, which means a published listing price; neither is a vendor quote. INR is the default currency; "today" is computed in IST.
 - A healthy plan keeps a **contingency of at least 5%**; per-guest spend floors are warning signs, not proof.
 - A budget-allocation task is fulfilled by the budget section as a whole; a risk task by the risk register.
 - Function names are suggestions; your written traditions override profile defaults.
@@ -534,14 +547,17 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 - The rate limiter is in memory per instance (a cost guard, not a security boundary).
 - Plans are stored only in this browser.
 - Profiles other than Indian wedding are intentionally lightweight.
+- The catalog is a hand-checked snapshot (14 Dec 2026), not a live feed: prices change, listings disappear, and coverage is 7 cities. Live search grounding needs a paid Gemini tier and is designed for, not built.
 
 ## 23. Future roadmap
 
-- Live vendor and price data to replace estimates
+- Live search refresh of catalog prices (behind a flag, once billing allows grounding)
+- What-if panel: change guests or budget and re-run code checks instantly, with no new AI call
 - Share a plan with family members, with per-person checklists
 - Regenerate a single section without re-planning everything
 - More regional wedding profiles, written with community input
-- Calendar export and WhatsApp reminders for checklist deadlines
+- WhatsApp reminders for checklist deadlines
+- Hindi UI
 
 ## 24. Developer
 

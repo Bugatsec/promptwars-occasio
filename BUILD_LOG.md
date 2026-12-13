@@ -79,3 +79,14 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 | 12:30 | Official logo kit (by Clueso) integrated; custom lock-on cursor; perf fixes (no per-frame layout reads, no blur over the canvas) |
 | 12:50 | Painted footer, Built by page, humorous error screens; Dockerfile fixed to ship `public/` assets |
 | 13:20 | Planner app moved to the night theme; README with real screenshots and a demo GIF captured from the live app |
+
+## Occasio 2.0 (14 Dec 2026)
+| Decision / event | Why |
+|---|---|
+| Live Gemini Google Search grounding tried first: instant 429 on the free key | Chose a **curated real-price catalog** instead (owner's choice), covering hampers, vendors by city and supplies |
+| Catalog researched entry by entry; a vendor is recorded only when its own listing page names it and states a price | No fabricated vendors, prices or links. Ambiguous "one listing shows…" figures were skipped |
+| `scripts/verify-catalog.mjs` found 3 dead product pages (404) | Removed rather than kept |
+| Sourcing runs in code before the Workhorse; a `<catalog>` block goes into the prompts (v3.0) | Real options with zero extra model calls |
+| Code recomputes every cited amount and hamper unit cost after each draft and revision | First real Jaipur run: "₹56,000 → ₹21,000 (140 × ₹150 listed at BigBasket)" was corrected and logged |
+| Browser test: the hamper swap dropdown overflowed narrow cards | Made it full width inside the card |
+

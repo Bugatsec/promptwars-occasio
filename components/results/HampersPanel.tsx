@@ -77,9 +77,9 @@ export function HampersPanel({ r }: { r: PlanResult }) {
                           {m(p.price)}
                         </span>
                         {alternatives.length > 0 && (
-                          <label className="text-xs">
+                          <label className="block w-full min-w-0 text-xs">
                             <span className="sr-only">Swap {p.name} for</span>
-                            <select className="rounded-lg border border-line bg-paper px-2 py-1 text-xs" value="" onChange={(e) => e.target.value && swap(h.id, idx, e.target.value)}>
+                            <select className="w-full max-w-full truncate rounded-lg border border-line bg-paper px-2 py-1 text-xs" value="" onChange={(e) => e.target.value && swap(h.id, idx, e.target.value)}>
                               <option value="">Swap…</option>
                               {alternatives.slice(0, 15).map((a: Product) => (
                                 <option key={a.id} value={a.id}>

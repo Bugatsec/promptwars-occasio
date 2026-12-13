@@ -2,7 +2,7 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **74 / 74 passing** · backend line coverage 90.6%
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **96 / 96 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
 
 Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
@@ -100,3 +100,12 @@ axe-core 4 (WCAG 2.0/2.1 A + AA) on `/`, `/occasions`, `/how-it-works`, `/team`,
 |---|---|
 | First run | 21 issues: prohibited `aria-label` on a span (animated headline); a link name not matching its visible text; focus outlines animating in from 0 px (`transition-all`) on occasion cards and wizard buttons; contrast flags on elements still mid-fade |
 | After fixes | **0 axe violations on every page**; every focus stop visibly focused (the only remaining items were the Next.js dev overlay, which doesn't exist in production) |
+
+## Occasio 2.0 real runs (14 Dec 2026, gemini-3.5-flash-lite)
+| Scenario | Expected | Actual |
+|---|---|---|
+| Mumbai wedding reception, 300 guests, 150 hampers | Mumbai vendors and products sourced; cited amounts equal listed price × qty; hamper unit cost = sum of items | ✅ 15 vendors, 28 products; 4 lines cited (venue, caterer, decorator, photographer), all at or above published minimums; hamper ₹589 = sum of 3 listed items. Verdict: feasible with compromises |
+| Pune college fest, 400 guests | Pune vendors sourced | ✅ 13 vendors; caterer cited at ₹200/plate × 400. Verdict **unresolved**: the critic held that 2 h for judging 80–100 teams is too short (honest, unrelated to pricing) |
+| Birthday in Bhopal (city not in catalog) | Vendors fall back to estimates, products still sourced | ✅ "no vendor listings for this city yet"; 4 product lines cited (balloons, lights, plates, return gifts), all exact |
+| UI: Jaipur 3-day wedding example | Badges, Vendors tab, swap recompute | ✅ "₹18,85,000 of ₹22,05,950 backed by real listings"; swapping a hamper item recomputed 140 × ₹310 = ₹43,400; 2 amounts corrected to listed prices in the feed |
+
