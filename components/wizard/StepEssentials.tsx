@@ -4,6 +4,8 @@ import { CURRENCIES } from "@/lib/schemas";
 import type { FormValues } from "@/lib/planForm";
 import { CURRENCY_SYMBOL, Stepper, formatMoney, inputClass, labelClass } from "./fields";
 import type { StepProps } from "./types";
+import { SUPPORTED_CITIES } from "@/lib/catalog/schema";
+import { cityFromLocation } from "@/lib/catalog/cities";
 
 export function StepEssentials(props: StepProps) {
   const { id, values, set, err, aria, headingRef, today } = props;
@@ -87,20 +89,36 @@ export function StepEssentials(props: StepProps) {
               </p>
             </div>
 
+            <div>
+              <label htmlFor={`${id}-loc`} className={labelClass}>
+                City <span className="font-normal text-ink-3">(for real vendor prices)</span>
+              </label>
+              <input id={`${id}-loc`} className={inputClass} placeholder="e.g. Jaipur, or a venue and city" value={values.location} maxLength={120} onChange={(e) => set("location", e.target.value)} aria-describedby={`${id}-loc-hint`} />
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Cities with real vendor prices">
+                {SUPPORTED_CITIES.map((c) => {
+                  const on = cityFromLocation(values.location) === c;
+                  return (
+                    <button key={c} type="button" aria-pressed={on} onClick={() => set("location", c)} className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${on ? "border-validator bg-validator text-paper" : "border-line hover:border-ink"}`}>
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
+              <p id={`${id}-loc-hint`} className="mt-1.5 text-sm text-ink-3">
+                {values.location && !cityFromLocation(values.location)
+                  ? "We don't have vendor listings for this city yet: vendor costs will be AI estimates (products still use real prices)."
+                  : "Real, published vendor prices are available for these cities. Any other city works too, with estimates."}
+              </p>
+            </div>
+
             <details className="group rounded-2xl border border-line">
               <summary className="cursor-pointer list-none px-4 py-3 font-bold">
                 <span className="mr-2 inline-block transition-transform group-open:rotate-90" aria-hidden>
                   ›
                 </span>
-                Hours and location <span className="font-normal text-ink-3">(optional)</span>
+                Hours <span className="font-normal text-ink-3">(optional)</span>
               </summary>
               <div className="grid gap-4 px-4 pb-4 sm:grid-cols-3">
-                <div className="sm:col-span-3">
-                  <label htmlFor={`${id}-loc`} className="mb-1 block text-sm font-bold">
-                    City or venue
-                  </label>
-                  <input id={`${id}-loc`} className={inputClass} placeholder="e.g. Jaipur" value={values.location} maxLength={120} onChange={(e) => set("location", e.target.value)} />
-                </div>
                 <div>
                   <label htmlFor={`${id}-st`} className="mb-1 block text-sm font-bold">
                     Guests arrive

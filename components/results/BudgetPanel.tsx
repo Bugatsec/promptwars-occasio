@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { PlanResult } from "@/lib/schemas";
 import { fmtMoney } from "@/lib/validators";
 import { PALETTE, dayDate } from "./shared";
+import { ListingBadge, listedShare } from "./ListingBadge";
 
 export function BudgetPanel({ r }: { r: PlanResult }) {
   const m = (n: number) => fmtMoney(n, r.input.currency);
@@ -62,6 +63,14 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
         </ul>
       </div>
 
+      {r.sourcing && (
+        <p className="rounded-xl bg-validator-soft px-4 py-3 text-sm text-ink ring-1 ring-validator/25">
+          <strong className="text-validator">{m(listedShare(r.plan.budget.lines, r.sourcing))}</strong> of {m(allocated)} planned spend is backed by real listings
+          {r.sourcing.city ? ` in ${r.sourcing.city}` : ""}
+          {r.sourcing.corrections.length > 0 && <> · {r.sourcing.corrections.length} amount(s) were corrected to the listed price</>}.
+        </p>
+      )}
+
       <FunctionBudget r={r} />
 
       <div className="overflow-x-auto rounded-xl border border-line bg-white">
@@ -70,10 +79,10 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
           <thead className="bg-paper text-left text-ink-2">
             <tr>
               <th className="px-3 py-2">Item</th>
-              <th className="px-3 py-2">How it was estimated</th>
+              <th className="px-3 py-2">How it was priced</th>
               {showPay && <th className="px-3 py-2 text-right">Advance</th>}
               {showPay && <th className="px-3 py-2 text-right">Balance</th>}
-              <th className="px-3 py-2 text-right">Estimate</th>
+              <th className="px-3 py-2 text-right">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -86,7 +95,10 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
                     {l.function ? ` · ${l.function}` : ""}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-ink-2">{l.basis}</td>
+                <td className="px-3 py-2 text-ink-2">
+                  <ListingBadge sourceId={l.sourceId} sourcing={r.sourcing} currency={r.input.currency} quantity={l.quantity} />
+                  <span className="mt-1 block">{l.basis}</span>
+                </td>
                 {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.advance)}</td>}
                 {showPay && <td className="px-3 py-2 text-right tabular-nums">{m(l.amount - l.advance)}</td>}
                 <td className="px-3 py-2 text-right tabular-nums font-bold">{m(l.amount)}</td>
@@ -115,7 +127,9 @@ export function BudgetPanel({ r }: { r: PlanResult }) {
           <strong>Vendor payments:</strong> {m(advances)} due as advances at booking, {m(allocated - advances)} outstanding until the event. Balance deadlines are in the Checklist.
         </p>
       )}
-      <p className="text-sm text-ink-3">These figures are AI estimates for planning, not vendor quotations. Get quotes before you commit. The totals above are recalculated by code, not by the model.</p>
+      <p className="text-sm text-ink-3">
+        <strong className="text-validator">Listed</strong> lines use published prices (store or vendor, link and date checked); code recalculates them from the listing, so the model can&apos;t misquote them. Lines marked <strong>AI estimate</strong> are planning estimates. Neither is a formal quotation: use the Vendors tab to request quotes before you commit.
+      </p>
     </div>
   );
 }

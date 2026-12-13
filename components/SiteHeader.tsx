@@ -20,7 +20,10 @@ export function SiteHeader() {
     <header className="no-print sticky top-0 z-30 border-b border-line/80 bg-white/95">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         <Link href="/" className="rounded-lg" aria-label="Occasio home">
-          <Logo size={36} />
+          <span className="flex items-center gap-2">
+            <Logo size={36} />
+            <span className="rounded-full bg-workhorse-bright px-2 py-0.5 text-xs font-extrabold text-[#1a1c29]">2.0</span>
+          </span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

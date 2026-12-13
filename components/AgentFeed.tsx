@@ -13,6 +13,7 @@ export const AGENTS: Record<AgentName, { name: string; role: string; initial: st
 
 const STAGES: { key: Stage; label: string }[] = [
   { key: "plan", label: "Plan" },
+  { key: "source", label: "Source" },
   { key: "execute", label: "Build" },
   { key: "check", label: "Check" },
   { key: "review", label: "Audit" },

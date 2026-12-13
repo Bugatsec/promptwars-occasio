@@ -54,7 +54,7 @@ export default function Home() {
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-validator opacity-60 motion-reduce:hidden" />
                   <span className="relative inline-flex size-2 rounded-full bg-validator" />
                 </span>
-                Plans that check their own work
+                New in 2.0: real prices, real products, real vendors
               </p>
             </Reveal>
             <h1 className="display text-[3.4rem] font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.6rem]">
@@ -111,6 +111,35 @@ export default function Home() {
             ))}
           />
         </div>
+      </section>
+
+      {/* REAL PRICES (2.0) */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <Reveal className="grid gap-8 rounded-[2rem] bg-white p-8 ring-1 ring-line sm:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+          <div>
+            <p className="font-bold text-validator">New in Occasio 2.0</p>
+            <h2 className="display mt-1 text-4xl font-extrabold leading-[1.02] sm:text-5xl">Real prices. Real products. Real vendors.</h2>
+            <p className="mt-4 text-lg text-ink-2">
+              Plans now use published prices instead of guesses: branded hamper items picked to fit your per-hamper budget, caterers, venues, decorators and photographers in your city, and supplies with links to buy them. Code recalculates every listed price, so the AI can choose items but never misquote them.
+            </p>
+            <Link href="/plan?example=wedding" className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-paper hover:-translate-y-0.5">
+              See a wedding priced with real listings
+            </Link>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {[
+              ["Branded hampers", "Ferrero, Haldiram's, dry fruits and more, packed to your per-hamper budget. Swap any item and totals update instantly."],
+              ["Vendors in your city", "Venues, caterers, decorators and photographers with their published prices and capacity."],
+              ["Request a quote", "One click drafts a specific quote request with your date, guests and functions."],
+              ["Honest labels", "Every price says where it's from and when it was checked. Anything else is marked as an AI estimate."],
+            ].map(([t, d]) => (
+              <li key={t} className="rounded-2xl bg-paper p-4 ring-1 ring-line">
+                <p className="font-bold">{t}</p>
+                <p className="mt-1 text-sm text-ink-2">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
 
       {/* DIFFERENT */}

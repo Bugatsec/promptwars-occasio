@@ -4,12 +4,14 @@ import { useRef, useState } from "react";
 import type { PlanResult } from "@/lib/schemas";
 import { fmtMoney } from "@/lib/validators";
 import { toMarkdown } from "@/lib/exportMarkdown";
+import { planToIcs } from "@/lib/ics";
 import { SourceTag } from "./AgentFeed";
 import { Metric } from "./results/shared";
 import { BudgetPanel } from "./results/BudgetPanel";
 import { SchedulePanel } from "./results/SchedulePanel";
 import { ChecklistPanel } from "./results/ChecklistPanel";
 import { HampersPanel } from "./results/HampersPanel";
+import { VendorsPanel } from "./results/VendorsPanel";
 import { RisksPanel } from "./results/RisksPanel";
 import { AuditPanel } from "./results/AuditPanel";
 import { PROFILES } from "@/lib/profiles";
@@ -27,13 +29,14 @@ const TABS = [
   { key: "checklist", label: "Checklist", q: "What do I prepare?" },
   { key: "risks", label: "Risks", q: "What could go wrong?" },
   { key: "hampers", label: "Hampers", q: "Who gets what?" },
+  { key: "vendors", label: "Vendors", q: "Who do I call?" },
   { key: "audit", label: "Audit", q: "What did the AI check?" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult; onEdit: () => void; mode?: "user" | "judge" }) {
   const judge = mode === "judge";
-  const tabs = TABS.filter((t) => (judge || t.key !== "audit") && (t.key !== "hampers" || (result.plan.hampers ?? []).length > 0));
+  const tabs = TABS.filter((t) => (judge || t.key !== "audit") && (t.key !== "hampers" || (result.plan.hampers ?? []).length > 0) && (t.key !== "vendors" || !!result.sourcing));
   const [tabState, setTab] = useState<TabKey>("budget");
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const tab: TabKey = tabs.some((t) => t.key === tabState) ? tabState : "budget";
@@ -53,14 +56,15 @@ export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult
     }
     setTimeout(() => setCopied(""), 2500);
   };
-  const download = () => {
-    const blob = new Blob([toMarkdown(result)], { type: "text/markdown" });
+  const save = (text: string, type: string, ext: string) => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${result.input.eventType.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-plan.md`;
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = `${result.input.eventType.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-plan.${ext}`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
+  const download = () => save(toMarkdown(result), "text/markdown", "md");
+  const downloadIcs = () => save(planToIcs(result), "text/calendar", "ics");
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -139,6 +143,9 @@ export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult
         <button onClick={download} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
           Download .md
         </button>
+        <button onClick={downloadIcs} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
+          Add to calendar (.ics)
+        </button>
         <button onClick={() => window.print()} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold hover:border-ink">
           Print
         </button>
@@ -179,6 +186,7 @@ export function Results({ result, onEdit, mode = "judge" }: { result: PlanResult
           {tab === "checklist" && <ChecklistPanel r={result} />}
           {tab === "risks" && <RisksPanel r={result} />}
           {tab === "hampers" && <HampersPanel r={result} />}
+          {tab === "vendors" && <VendorsPanel r={result} />}
           {tab === "audit" && judge && <AuditPanel r={result} />}
         </div>
       </div>

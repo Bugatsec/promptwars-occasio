@@ -6,6 +6,7 @@ import rawProducts from "@/data/catalog/products.json";
 import rawVendors from "@/data/catalog/vendors.json";
 import { MAX_VENDORS_PER_CATEGORY } from "../config";
 import { type Product, ProductSchema, type ProductCategory, SUPPORTED_CITIES, type Vendor, type VendorCategory, VendorSchema, parseCatalog } from "./schema";
+export { cityFromLocation } from "./cities";
 
 export type Catalog = { products: Product[]; vendors: Vendor[] };
 
@@ -14,38 +15,6 @@ let cached: Catalog | null = null;
 export function getCatalog(): Catalog {
   if (!cached) cached = { products: parseCatalog(rawProducts, ProductSchema).valid, vendors: parseCatalog(rawVendors, VendorSchema).valid };
   return cached;
-}
-
-const CITY_ALIASES: Record<string, (typeof SUPPORTED_CITIES)[number]> = {
-  mumbai: "Mumbai",
-  bombay: "Mumbai",
-  "navi mumbai": "Mumbai",
-  thane: "Mumbai",
-  delhi: "Delhi NCR",
-  "new delhi": "Delhi NCR",
-  ncr: "Delhi NCR",
-  gurgaon: "Delhi NCR",
-  gurugram: "Delhi NCR",
-  noida: "Delhi NCR",
-  faridabad: "Delhi NCR",
-  ghaziabad: "Delhi NCR",
-  bengaluru: "Bengaluru",
-  bangalore: "Bengaluru",
-  pune: "Pune",
-  jaipur: "Jaipur",
-  hyderabad: "Hyderabad",
-  secunderabad: "Hyderabad",
-  raipur: "Raipur",
-};
-
-/** Map free-text location ("Jaipur, Rajasthan", "Gurgaon") to a supported catalog city, or null. */
-export function cityFromLocation(location: string): (typeof SUPPORTED_CITIES)[number] | null {
-  const l = location.toLowerCase();
-  // longest alias first so "navi mumbai" wins over "mumbai"
-  for (const alias of Object.keys(CITY_ALIASES).sort((a, b) => b.length - a.length)) {
-    if (new RegExp(`\\b${alias}\\b`).test(l)) return CITY_ALIASES[alias];
-  }
-  return null;
 }
 
 /** Vendors in a city and category; venues too small for the guest count are excluded. Cheapest first. */

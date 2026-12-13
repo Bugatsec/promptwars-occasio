@@ -12,7 +12,8 @@ export function UserProgress({ events, onCancel }: { events: OrchestrationEvent[
   const revisions = events.filter((e) => e.type === "revision").length;
   const tasks = events.find((e) => e.type === "tasks") as { tasks: unknown[] } | undefined;
   const steps = [
-    { key: "plan", label: "Understanding your occasion", done: stages.has("execute"), note: tasks ? `${tasks.tasks.length} planning tasks set` : "" },
+    { key: "plan", label: "Understanding your occasion", done: stages.has("source") || stages.has("execute"), note: tasks ? `${tasks.tasks.length} planning tasks set` : "" },
+    { key: "source", label: "Finding real prices, products and vendors", done: stages.has("execute"), note: "" },
     { key: "execute", label: "Drafting your schedule, budget and checklist", done: stages.has("check"), note: "" },
     { key: "check", label: "Checking every number and timing", done: stages.has("revise") || stages.has("final") || events.filter((e) => e.type === "review").length > 0, note: found ? `${found} things to improve so far` : "" },
     { key: "revise", label: "Fixing what we found", done: stages.has("final"), note: revisions ? `${revisions} round${revisions > 1 ? "s" : ""} of fixes` : "only if needed" },
