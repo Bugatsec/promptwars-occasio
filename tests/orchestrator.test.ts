@@ -185,3 +185,26 @@ describe("merge + parsing", () => {
     expect(bad.ok).toBe(false);
   });
 });
+
+describe("Occasio 2.0 sourcing", () => {
+  it("offers city vendors and a starter hamper, and recomputes cited prices from the catalog", async () => {
+    const { testCatalog } = await import("./catalogFixtures");
+    const input = { ...festInput, location: "Pune", wantsHampers: true, hamperCount: 100 };
+    const plan = goodPlan();
+    // Workhorse cites a real product but misquotes it: 100 boxes × ₹350 should be ₹35,000
+    plan.budget.lines.push({ id: "B9", taskId: "T2", category: "Hampers & gifts", item: "Sweet boxes", amount: 20_000, basis: "", function: "", advance: 0, sourceId: "p_sweets_box", quantity: 100 });
+    plan.budget.lines[1].amount = 55_000;
+    plan.hampers = [{ id: "H1", taskId: "T2", name: "Welcome box", recipients: "All guests", quantity: 100, unitCost: 350, contents: [], function: "", handover: "At entry", items: [{ sourceId: "p_sweets_box", qty: 1 }] }];
+    const { llm, calls } = mockLLM({ mastermind: [j(taskPlan)], workhorse: [j(plan)], critic: [j(cleanReview)] });
+    const events: OrchestrationEvent[] = [];
+    const r = await runOrchestration(input, { llm, today: TODAY, emit: (e) => events.push(e), catalog: testCatalog });
+
+    expect(r.sourcing?.city).toBe("Pune");
+    expect(r.sourcing?.vendors.map((v) => v.id)).toContain("v_pune_cater_b");
+    expect(r.sourcing?.suggestedHamper?.total).toBeLessThanOrEqual(r.sourcing!.suggestedHamper!.budget);
+    expect(calls[1].user).toMatch(/<catalog>[\s\S]*p_sweets_box[\s\S]*<\/catalog>/);
+    expect(r.plan.budget.lines.find((l) => l.sourceId === "p_sweets_box")!.amount).toBe(35_000);
+    expect(r.sourcing?.corrections[0]).toMatch(/Sweet boxes/);
+    expect(events.some((e) => e.type === "stage" && e.stage === "source")).toBe(true);
+  });
+});

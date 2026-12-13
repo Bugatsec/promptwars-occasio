@@ -269,7 +269,7 @@ export type FinalStatus = "validated" | "compromises" | "unresolved";
 
 export type AgentName = "mastermind" | "workhorse" | "critic" | "validator" | "system";
 
-export type Stage = "plan" | "execute" | "check" | "review" | "revise" | "final";
+export type Stage = "plan" | "source" | "execute" | "check" | "review" | "revise" | "final";
 
 export type RoundRecord = {
   round: number;

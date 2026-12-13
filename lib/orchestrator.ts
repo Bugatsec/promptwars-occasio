@@ -15,6 +15,7 @@ import {
   type OrchestrationEvent,
   type PlanResult,
   type RoundRecord,
+  type Sourcing,
   type Task,
   type TaskPlan,
   CriticReviewSchema,
@@ -31,6 +32,9 @@ import { PROFILES, guessProfile, profileForPrompt } from "./profiles";
 import { MAX_REVISION_ROUNDS, PLAN_TIME_BUDGET_MS } from "./config";
 import { IssueLedger } from "./issueLedger";
 import { keptItems, mergeRevision, planForRevision, sortPlan } from "./planMerge";
+import { type Catalog, getCatalog } from "./catalog";
+import { buildSourcing, sourcingForPrompt } from "./catalog/sourcing";
+import { normalizeSourced } from "./catalog/normalize";
 
 export { MAX_REVISION_ROUNDS, LLMError };
 export { mergeRevision, renumber } from "./planMerge";
@@ -42,6 +46,8 @@ export type OrchestratorOptions = {
   /** Soft wall-clock budget; when exceeded no further revision rounds start. */
   timeBudgetMs?: number;
   now?: () => number;
+  /** Real-listing catalog (defaults to the bundled data; tests pass fixtures). */
+  catalog?: Catalog;
 };
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -53,6 +59,9 @@ type Run = {
   today: string;
   inputJson: string;
   profileJson: string;
+  catalog: Catalog;
+  sourcing: Sourcing;
+  catalogJson: string;
   emit: (e: DistributiveOmit<OrchestrationEvent, "t">) => void;
   call: <T>(agent: Agent, system: string, user: string, schema: ZodType<T>, temperature?: number) => Promise<T>;
   calls: () => number;
@@ -100,10 +109,32 @@ function pruneInvalidEdges(taskPlan: TaskPlan): TaskPlan {
   };
 }
 
+/** Step 1b (code): pick the real listings this event can use. No model call. */
+function sourceListings(run: Run): void {
+  run.emit({ type: "stage", stage: "source", agent: "system", message: "Finding real prices: vendors in the city and branded products for the budget" });
+  const s = run.sourcing;
+  const parts = [
+    s.city ? `${s.vendors.length} listed vendors in ${s.city}` : "no vendor listings for this city yet (vendors stay estimates)",
+    `${s.products.length} listed products`,
+    s.suggestedHamper ? `a starter hamper at ₹${Math.round(s.suggestedHamper.total).toLocaleString("en-IN")} of ₹${s.suggestedHamper.budget.toLocaleString("en-IN")} per hamper` : "",
+  ].filter(Boolean);
+  run.emit({ type: "log", agent: "system", message: `Sourcing: ${parts.join(", ")}.` });
+}
+
+/** Recompute every sourced amount from the catalog and report what changed. */
+function applyListedPrices(run: Run, plan: EventPlan): EventPlan {
+  const { plan: fixed, corrections } = normalizeSourced(plan, run.catalog);
+  if (corrections.length) {
+    run.sourcing.corrections.push(...corrections);
+    run.emit({ type: "log", agent: "validator", level: "warn", message: `Corrected ${corrections.length} amount(s) to the listed prices: ${corrections.slice(0, 3).join("; ")}${corrections.length > 3 ? "; …" : ""}` });
+  }
+  return fixed;
+}
+
 /** Step 2: Workhorse executes every task into a full plan. */
 async function draftPlan(run: Run, taskPlanJson: string, taskCount: number): Promise<EventPlan> {
   run.emit({ type: "stage", stage: "execute", agent: "workhorse", message: `Executing ${taskCount} tasks` });
-  const plan = sortPlan(await run.call("workhorse", WORKHORSE_SYSTEM, workhorseUser(run.inputJson, taskPlanJson, run.today, run.profileJson), EventPlanSchema, 0.5));
+  const plan = applyListedPrices(run, sortPlan(await run.call("workhorse", WORKHORSE_SYSTEM, workhorseUser(run.inputJson, taskPlanJson, run.today, run.profileJson, run.catalogJson), EventPlanSchema, 0.5)));
   const totals = budgetTotals(plan, run.input.budget);
   run.emit({
     type: "log",
@@ -116,7 +147,7 @@ async function draftPlan(run: Run, taskPlanJson: string, taskCount: number): Pro
 /** Step 3a: code checks + Devil's Advocate for one round; updates the ledger. */
 async function reviewRound(run: Run, round: number, plan: EventPlan, tasks: Task[], taskPlanJson: string, ledger: IssueLedger): Promise<{ record: RoundRecord; review: CriticReview }> {
   run.emit({ type: "stage", stage: "check", agent: "validator", round, message: round === 1 ? "Running deterministic checks" : "Re-validating the entire revised plan" });
-  const findings = runAllValidators(plan, run.input, tasks, run.today);
+  const findings = runAllValidators(plan, run.input, tasks, run.today, run.catalog);
   run.emit({ type: "findings", agent: "validator", round, findings });
 
   run.emit({ type: "stage", stage: "review", agent: "critic", round, message: round === 1 ? "Devil's Advocate is auditing the draft" : `Devil's Advocate is re-auditing (round ${round})` });
@@ -173,6 +204,7 @@ async function reviseAffected(run: Run, round: number, plan: EventPlan, tasks: T
       today: run.today,
       profileJson: run.profileJson,
       keptItems: keptItems(plan, revise),
+      catalogJson: run.catalogJson,
     }),
     RevisionSchema,
     0.3,
@@ -180,7 +212,7 @@ async function reviseAffected(run: Run, round: number, plan: EventPlan, tasks: T
   record.revisedTasks = revise;
   record.changeSummary = rev.changeSummary;
   run.emit({ type: "revision", agent: "workhorse", round, tasks: revise, changes: rev.changeSummary });
-  return mergeRevision(plan, rev, revise);
+  return applyListedPrices(run, mergeRevision(plan, rev, revise));
 }
 
 /** Step 4 (pure): the verdict, computed only from what is still open. */
@@ -197,6 +229,20 @@ export function computeVerdict(open: Issue[], unresolved: Issue[], compromises: 
   return { status: "validated", statusReason: "All deterministic checks passed and Devil's Advocate raised no open issues." };
 }
 
+/** Make sure every listing the final plan cites is included (for badges and links in the UI). */
+function withCitedListings(s: Sourcing, plan: EventPlan, catalog: Catalog): Sourcing {
+  const ids = new Set([...plan.budget.lines.map((l) => l.sourceId), ...(plan.hampers ?? []).flatMap((h) => h.items.map((i) => i.sourceId))].filter(Boolean));
+  const products = [...s.products];
+  const vendors = [...s.vendors];
+  for (const id of ids) {
+    const p = catalog.products.find((x) => x.id === id);
+    if (p && !products.some((x) => x.id === id)) products.push(p);
+    const v = catalog.vendors.find((x) => x.id === id);
+    if (v && !vendors.some((x) => x.id === id)) vendors.push(v);
+  }
+  return { ...s, products, vendors };
+}
+
 /* ------------------------------------------------------------------ */
 /* Pipeline                                                            */
 /* ------------------------------------------------------------------ */
@@ -209,12 +255,17 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
   // Event Intelligence Profile: explicit category, else a best-effort guess from the event type
   const input: EventInput = { ...rawInput, category: rawInput.category ?? guessProfile(rawInput.eventType) };
   let llmCalls = 0;
+  const catalog = opts.catalog ?? getCatalog();
+  const sourcing = buildSourcing(input, catalog);
   const emit: Run["emit"] = (e) => opts.emit({ ...e, t: now() - t0 } as OrchestrationEvent);
   const run: Run = {
     input,
     today: opts.today,
     inputJson: json(input),
     profileJson: profileForPrompt(input.category!),
+    catalog,
+    sourcing,
+    catalogJson: sourcingForPrompt(sourcing),
     emit,
     calls: () => llmCalls,
     call: (agent, system, user, schema, temperature) => {
@@ -227,6 +278,7 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
   };
 
   const taskPlan = await planTasks(run);
+  sourceListings(run);
   const tasks = taskPlan.tasks;
   const taskPlanJson = json(taskPlan);
   let plan = await draftPlan(run, taskPlanJson, tasks.length);
@@ -273,6 +325,7 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
     llmCalls: run.calls(),
     model: opts.llm.model,
     durationMs: now() - t0,
+    sourcing: withCitedListings(sourcing, plan, catalog),
   };
   emit({ type: "stage", stage: "final", agent: "system", message: statusReason });
   return result;

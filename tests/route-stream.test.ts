@@ -58,7 +58,7 @@ describe("POST /api/plan streaming (mocked model)", () => {
 
     const events = await readStream(res);
     const stages = events.filter((e) => e.type === "stage").map((e) => (e as { stage: string }).stage);
-    expect(stages).toEqual(["plan", "execute", "check", "review", "final"]);
+    expect(stages).toEqual(["plan", "source", "execute", "check", "review", "final"]);
     expect(events.some((e) => e.type === "tasks")).toBe(true);
     const last = events.at(-1)!;
     expect(last.type).toBe("result");
