@@ -12,6 +12,8 @@ import { checkScheduleConflicts, checkScheduleTimes } from "./schedule";
 import { checkChecklistDates } from "./checklist";
 import { checkRequiredSections, checkTaskCoverage } from "./structure";
 import { runProfileValidators } from "./profile";
+import { runCatalogValidators } from "./catalog";
+import { type Catalog, getCatalog } from "../catalog";
 
 export { budgetTotals, fmtMoney } from "./money";
 export { checkBudgetLimit, checkDuplicateLines, checkMonetaryValues, checkPerGuestSpend } from "./budget";
@@ -25,6 +27,7 @@ export function runAllValidators(
   input: EventInput,
   tasks: Task[],
   today: string,
+  catalog: Catalog = getCatalog(),
 ): ValidationFinding[] {
   return [
     ...checkRequiredSections(plan),
@@ -37,6 +40,7 @@ export function runAllValidators(
     ...checkChecklistDates(plan, input, today),
     ...checkTaskCoverage(plan, tasks),
     ...runProfileValidators(plan, input, input.category ?? guessProfile(input.eventType)),
+    ...runCatalogValidators(plan, input, catalog),
   ];
 }
 
@@ -56,5 +60,8 @@ export const VALIDATOR_CATALOG: { code: string; what: string; kind: "rule" | "he
   { code: "VENUE_DOUBLE_BOOKED", what: "No space is used by two functions at once", kind: "rule" },
   { code: "ADVANCE_INVALID", what: "Vendor advances are between 0 and the line cost", kind: "rule" },
   { code: "HAMPERS_*", what: "Hampers meet the requested count and their cost is in the budget", kind: "rule" },
+  { code: "CATALOG_*", what: "Cited products and vendors exist; amounts respect listed prices", kind: "rule" },
+  { code: "VENDOR_CAPACITY", what: "A cited venue's listed capacity fits the guests", kind: "rule" },
+  { code: "HAMPER_OVER_UNIT_COST", what: "Sourced hamper items fit inside the hamper's unit cost", kind: "rule" },
   { code: "PROHIBITED_ITEM", what: "No dowry items (illegal in India) in wedding plans", kind: "rule" },
 ];

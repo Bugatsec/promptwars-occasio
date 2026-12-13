@@ -101,13 +101,13 @@ describe("profile validators", () => {
   });
   it("flags dowry as a critical prohibited item", () => {
     const p = weddingPlan();
-    p.budget.lines.push({ id: "B9", taskId: "T2", category: "Gifts", item: "Dowry items", amount: 1, basis: "", function: "", advance: 0 });
+    p.budget.lines.push({ id: "B9", taskId: "T2", category: "Gifts", item: "Dowry items", amount: 1, basis: "", function: "", advance: 0, sourceId: "", quantity: 1 });
     const f = checkProhibitedItems(p);
     expect(f[0]).toMatchObject({ code: "PROHIBITED_ITEM", severity: "critical" });
   });
   it("runAllValidators applies profile rules only for enabled profiles", () => {
     const p = weddingPlan();
-    p.budget.lines.push({ id: "B9", taskId: "T2", category: "Gifts", item: "Dahej", amount: 1, basis: "", function: "", advance: 0 });
+    p.budget.lines.push({ id: "B9", taskId: "T2", category: "Gifts", item: "Dahej", amount: 1, basis: "", function: "", advance: 0, sourceId: "", quantity: 1 });
     expect(runAllValidators(p, wedding, tasks, TODAY).map((f) => f.code)).toContain("PROHIBITED_ITEM");
     expect(runAllValidators(p, { ...wedding, category: "corporate", functions: [] }, tasks, TODAY).map((f) => f.code)).not.toContain("PROHIBITED_ITEM");
   });
@@ -125,12 +125,12 @@ describe("hampers & giveaways", () => {
   });
   it("passes when a Hampers & gifts line covers them and the count is met", () => {
     const p = weddingPlan({ hampers: [hamper(350, 400)] });
-    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Return gift boxes", amount: 140000, basis: "350 × ₹400", function: "Reception", advance: 0 });
+    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Return gift boxes", amount: 140000, basis: "350 × ₹400", function: "Reception", advance: 0, sourceId: "", quantity: 1 });
     expect(checkHampers(p, withHampers)).toEqual([]);
   });
   it("flags too few hampers and invalid quantities", () => {
     const p = weddingPlan({ hampers: [hamper(100, 400), { ...hamper(0, 10), id: "H2" }] });
-    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Boxes", amount: 1e6, basis: "", function: "", advance: 0 });
+    p.budget.lines.push({ id: "B9", taskId: "T5", category: "Hampers & gifts", item: "Boxes", amount: 1e6, basis: "", function: "", advance: 0, sourceId: "", quantity: 1 });
     const codes = checkHampers(p, withHampers).map((f) => f.code);
     expect(codes).toContain("HAMPER_COUNT_SHORT");
     expect(codes).toContain("HAMPER_INVALID");

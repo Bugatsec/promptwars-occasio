@@ -27,3 +27,10 @@ export const MAX_BODY_BYTES = 8_000;
 export const RATE_LIMIT = { requests: 6, windowMs: 10 * 60_000 } as const;
 export const MAX_CONCURRENT_PLANS = 4;
 export const MAX_EVENT_HORIZON_DAYS = 730;
+
+/** Occasio 2.0 sourcing (catalog of real listed prices). */
+export const SOURCED_PRICE_TOLERANCE = 0.01; // cited amounts must match listed price × qty within 1%
+export const MAX_CATALOG_PRODUCTS_IN_PROMPT = 40;
+export const MAX_VENDORS_PER_CATEGORY = 5;
+export const HAMPER_BUDGET_SHARE = 0.06; // default share of the total budget for hampers when the user gives no per-hamper budget
+export const HAMPER_UNIT_BOUNDS = { min: 150, max: 5000 } as const;

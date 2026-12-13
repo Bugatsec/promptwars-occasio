@@ -141,6 +141,10 @@ export const BudgetLineSchema = z.object({
   basis: z.string().max(200),
   function: z.string().max(40).default(""),
   advance: z.number().default(0),
+  /** Occasio 2.0: catalog id when this line is a real listed product or vendor ("" = AI estimate). */
+  sourceId: z.string().max(60).default(""),
+  /** Units of the cited item (plates, boxes, days…); amount must equal listed price × quantity for products. */
+  quantity: z.number().default(1),
 });
 export type BudgetLine = z.infer<typeof BudgetLineSchema>;
 
@@ -174,6 +178,8 @@ export const HamperSchema = z.object({
   contents: z.array(z.string().max(60)).max(10),
   function: z.string().max(40).default(""),
   handover: z.string().max(140),
+  /** Occasio 2.0: real catalog items inside one hamper (per hamper, not per order). */
+  items: z.array(z.object({ sourceId: z.string().max(60), qty: z.number().int().min(1).max(20) })).max(10).default([]),
 });
 export type Hamper = z.infer<typeof HamperSchema>;
 
@@ -287,6 +293,17 @@ export type PlanResult = {
   llmCalls: number;
   model: string;
   durationMs: number;
+  /** Occasio 2.0: real listings offered to the planners and cited in the plan (absent on older saved plans). */
+  sourcing?: Sourcing;
+};
+
+/** Catalog context for a plan: the city's vendor shortlist and the products the plan may cite. */
+export type Sourcing = {
+  city: string | null;
+  vendors: import("./catalog/schema").Vendor[];
+  products: import("./catalog/schema").Product[];
+  suggestedHamper: { items: { sourceId: string; qty: number }[]; total: number; budget: number } | null;
+  corrections: string[];
 };
 
 export type OrchestrationEvent =

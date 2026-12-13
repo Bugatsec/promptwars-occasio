@@ -173,7 +173,7 @@ describe("orchestration", () => {
 describe("merge + parsing", () => {
   it("mergeRevision keeps untouched tasks and replaces revised ones", () => {
     const base = goodPlan();
-    const rev = revisionFrom({ ...base, budget: { lines: [{ id: "X", taskId: "T2", category: "Food", item: "Cheaper lunch", amount: 50000, basis: "", function: "", advance: 0 }], contingency: 12000 } });
+    const rev = revisionFrom({ ...base, budget: { lines: [{ id: "X", taskId: "T2", category: "Food", item: "Cheaper lunch", amount: 50000, basis: "", function: "", advance: 0, sourceId: "", quantity: 1 }], contingency: 12000 } });
     const m = mergeRevision(base, rev, ["T2"]);
     expect(m.budget.lines.map((l) => l.item)).toEqual(["Auditorium & AV", "Cheaper lunch"]);
     expect(m.budget.contingency).toBe(12000);
