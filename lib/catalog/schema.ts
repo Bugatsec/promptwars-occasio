@@ -43,6 +43,8 @@ export const VendorSchema = z.object({
   source: z.string().min(2).max(80),
   checkedOn: isoDay,
   notes: z.string().max(200).default(""),
+  /** Found by live search in this run (price verified on the page), not from the curated catalog. */
+  live: z.boolean().optional(),
 });
 export type Vendor = z.infer<typeof VendorSchema>;
 

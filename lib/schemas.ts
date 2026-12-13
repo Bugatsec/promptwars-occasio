@@ -44,6 +44,8 @@ export const EventInputSchema = z.object({
   wantsHampers: z.boolean().optional().default(false),
   hamperCount: z.number().int().min(0).max(100_000).optional().default(0),
   hamperNotes: z.string().trim().max(300).optional().default(""),
+  // Occasio 2.0: also search the web for vendors (needs TAVILY_API_KEY + GROQ_API_KEY on the server)
+  liveLookup: z.boolean().optional(),
 });
 export type EventInput = z.infer<typeof EventInputSchema>;
 export type EventFunction = EventInput["functions"][number];
@@ -304,6 +306,8 @@ export type Sourcing = {
   products: import("./catalog/schema").Product[];
   suggestedHamper: { items: { sourceId: string; qty: number }[]; total: number; budget: number } | null;
   corrections: string[];
+  /** Live web lookup for this run, when it ran. */
+  live?: import("./live").LiveSummary;
 };
 
 export type OrchestrationEvent =

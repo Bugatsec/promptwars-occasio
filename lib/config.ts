@@ -34,3 +34,14 @@ export const MAX_CATALOG_PRODUCTS_IN_PROMPT = 40;
 export const MAX_VENDORS_PER_CATEGORY = 5;
 export const HAMPER_BUDGET_SHARE = 0.06; // default share of the total budget for hampers when the user gives no per-hamper budget
 export const HAMPER_UNIT_BOUNDS = { min: 150, max: 5000 } as const;
+
+/** Live lookup (Tavily search + an open-weight "scout" model on Groq) and the Groq backup for Gemini. */
+export const LIVE_LOOKUP = {
+  resultsPerQuery: 5, // Tavily results per vendor category
+  searchTimeoutMs: 15_000, // per Tavily request
+  maxSnippetChars: 700, // per result, sent to the scout model
+  maxPageChars: 20_000, // per result, kept for code verification of prices
+  maxVendorsPerCategory: 3, // verified live vendors kept per category
+} as const;
+export const GROQ_TIMEOUT_MS = 60_000;
+export const GROQ_RETRY_DELAYS_MS = [0, 2000] as const;

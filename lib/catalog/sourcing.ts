@@ -51,7 +51,7 @@ export function buildSourcing(input: EventInput, catalog: Catalog): Sourcing {
 /** Compact JSON for the prompt: only what the planners need to choose and price items. */
 export function sourcingForPrompt(s: Sourcing): string {
   return JSON.stringify({
-    city: s.city ?? "not in catalog: use estimates for vendors",
+    city: s.city ?? (s.live?.verified ? `${s.live.city} (vendors below come from a verified live web search)` : "not in catalog: use estimates for vendors"),
     vendors: s.vendors.map((v) => ({ id: v.id, name: v.name, category: v.category, priceType: v.priceType, priceMin: v.priceMin, priceMax: v.priceMax, capacity: v.capacity })),
     products: s.products.map((p) => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, price: p.price, unit: p.unit })),
     suggestedHamper: s.suggestedHamper,

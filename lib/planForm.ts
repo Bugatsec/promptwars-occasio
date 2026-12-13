@@ -24,6 +24,7 @@ export type FormValues = {
   wantsHampers: boolean;
   hamperCount: string;
   hamperNotes: string;
+  liveLookup: boolean;
 };
 
 export const EMPTY_FORM: FormValues = {
@@ -47,6 +48,7 @@ export const EMPTY_FORM: FormValues = {
   wantsHampers: false,
   hamperCount: "",
   hamperNotes: "",
+  liveLookup: false,
 };
 
 const plusDays = (today: string, n: number) => {
@@ -179,5 +181,6 @@ export function toPayload(form: FormValues) {
     wantsHampers: form.wantsHampers,
     hamperCount: form.wantsHampers ? Number(form.hamperCount) || 0 : 0,
     hamperNotes: form.wantsHampers ? form.hamperNotes.trim() : "",
+    ...(form.liveLookup ? { liveLookup: true } : {}),
   };
 }

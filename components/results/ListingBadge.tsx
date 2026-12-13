@@ -21,10 +21,10 @@ export function ListingBadge({ sourceId, sourcing, currency, quantity = 1 }: { s
       target="_blank"
       rel="noreferrer noopener"
       className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-validator-soft px-2 py-0.5 text-xs font-bold text-validator ring-1 ring-validator/30 hover:underline"
-      title={`Published price, checked ${checked}. Not a formal quotation.`}
+      title={vendor?.live ? `Found by live web search on ${checked}; name and price were seen on this page. Not a formal quotation.` : `Published price, checked ${checked}. Not a formal quotation.`}
     >
       <span aria-hidden>✓</span>
-      <span className="truncate">Listed: {label}</span>
+      <span className="truncate">{vendor?.live ? "Live" : "Listed"}: {label}</span>
       <span className="sr-only">(opens the listing; price checked {checked})</span>
     </a>
   );

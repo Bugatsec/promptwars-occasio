@@ -2,7 +2,7 @@
 
 import { CURRENCIES } from "@/lib/schemas";
 import type { FormValues } from "@/lib/planForm";
-import { CURRENCY_SYMBOL, Stepper, formatMoney, inputClass, labelClass } from "./fields";
+import { CURRENCY_SYMBOL, Stepper, Toggle, formatMoney, inputClass, labelClass } from "./fields";
 import type { StepProps } from "./types";
 import { SUPPORTED_CITIES } from "@/lib/catalog/schema";
 import { cityFromLocation } from "@/lib/catalog/cities";
@@ -109,6 +109,14 @@ export function StepEssentials(props: StepProps) {
                   ? "We don't have vendor listings for this city yet: vendor costs will be AI estimates (products still use real prices)."
                   : "Real, published vendor prices are available for these cities. Any other city works too, with estimates."}
               </p>
+              <div className="mt-3">
+                <Toggle
+                  label="Also search the web for live vendor prices"
+                  hint="Adds about 10 seconds. A vendor is kept only if code finds its name, price and city on the page. Cities outside our catalog are searched automatically when the server has live search switched on."
+                  checked={values.liveLookup}
+                  onChange={(b) => set("liveLookup", b)}
+                />
+              </div>
             </div>
 
             <details className="group rounded-2xl border border-line">

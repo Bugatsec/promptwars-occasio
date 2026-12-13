@@ -8,7 +8,8 @@ Solo hackathon project (PromptWars × Syntax Squad, 9 Dec 2026). Next.js 15 + Ty
 - Deterministic checks live in `lib/validators/` as pure typed functions with tests in `tests/`.
 - Runtime prompts live in `lib/prompts/*`; when you change one, bump its `*_VERSION` and update `PROMPTS.md`.
 - All model output is untrusted: Zod-validate, render as React text only (no `dangerouslySetInnerHTML`).
-- Max 2 correction rounds; max ~7 LLM calls per plan (+1 repair per malformed response).
+- Max 2 correction rounds; max ~7 LLM calls per plan (+1 repair per malformed response), +1 scout call when live lookup runs.
+- Optional keys: `TAVILY_API_KEY`, `GROQ_API_KEY` (server only). Live listings are kept only if `lib/live/verify.ts` finds name, price and city on the page; the Groq backup runs only on retryable Gemini failures.
 
 ## Commands
 - `npm run dev` · `npm test` · `npm run test:coverage` · `npm run lint` · `npm run typecheck` · `npm run build` · `node scripts/a11y-audit.mjs <url>`

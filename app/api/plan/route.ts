@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { EventInputSchema, checkInputConsistency, type OrchestrationEvent } from "@/lib/schemas";
-import { GeminiLLM, LLMError } from "@/lib/llm";
+import { GeminiLLM, LLMError, OpenAICompatLLM } from "@/lib/llm";
+import { searchFromEnv } from "@/lib/live/search";
 import { runOrchestration } from "@/lib/orchestrator";
 import { clientIp, rateLimit, release, tryAcquire } from "@/lib/ratelimit";
 import { todayIST } from "@/lib/today";
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
         }
       };
       try {
-        const result = await runOrchestration(parsed.data, { llm, today, emit: send, timeBudgetMs: PLAN_TIME_BUDGET_MS });
+        const result = await runOrchestration(parsed.data, { llm, today, emit: send, timeBudgetMs: PLAN_TIME_BUDGET_MS, backup: OpenAICompatLLM.fromEnv("GROQ_MODEL") ?? undefined, scout: OpenAICompatLLM.fromEnv("GROQ_SCOUT_MODEL") ?? undefined, search: searchFromEnv() ?? undefined });
         send({ type: "result", result, t: result.durationMs });
       } catch (err) {
         const retryable = err instanceof LLMError ? err.retryable : true;

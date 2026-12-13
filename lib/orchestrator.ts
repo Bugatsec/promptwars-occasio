@@ -35,6 +35,8 @@ import { keptItems, mergeRevision, planForRevision, sortPlan } from "./planMerge
 import { type Catalog, getCatalog } from "./catalog";
 import { buildSourcing, sourcingForPrompt } from "./catalog/sourcing";
 import { normalizeSourced } from "./catalog/normalize";
+import { type LiveSummary, ScoutOutputSchema, liveLookup } from "./live";
+import type { SearchFn } from "./live/search";
 
 export { MAX_REVISION_ROUNDS, LLMError };
 export { mergeRevision, renumber } from "./planMerge";
@@ -48,10 +50,15 @@ export type OrchestratorOptions = {
   now?: () => number;
   /** Real-listing catalog (defaults to the bundled data; tests pass fixtures). */
   catalog?: Catalog;
+  /** Backup model (open-weight, e.g. Groq) used only when the primary returns a retryable failure such as a rate limit. */
+  backup?: LLM;
+  /** Live lookup: web search + a scout model that reads the results. Both are needed; otherwise it stays off. */
+  search?: SearchFn;
+  scout?: LLM;
 };
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-type Agent = "mastermind" | "workhorse" | "critic";
+type Agent = "mastermind" | "workhorse" | "critic" | "scout";
 
 /** Everything one orchestration run shares between its steps. */
 type Run = {
@@ -109,16 +116,39 @@ function pruneInvalidEdges(taskPlan: TaskPlan): TaskPlan {
   };
 }
 
-/** Step 1b (code): pick the real listings this event can use. No model call. */
-function sourceListings(run: Run): void {
+/** Step 1b: pick the real listings this event can use (code), plus an optional live web lookup for vendors. */
+async function sourceListings(run: Run, live: { search?: SearchFn; enabled: boolean }): Promise<void> {
   run.emit({ type: "stage", stage: "source", agent: "system", message: "Finding real prices: vendors in the city and branded products for the budget" });
   const s = run.sourcing;
+  const city = s.city ?? run.input.location.split(",")[0].trim();
+  if (live.search && live.enabled && city) {
+    run.emit({ type: "log", agent: "system", message: `Live lookup: searching the web for venues, caterers, decorators and photographers in ${city}…` });
+    const { vendors, summary } = await liveLookup(
+      { city, guests: run.input.guests, today: run.today },
+      { search: live.search, extract: (system, user) => run.call("scout", system, user, ScoutOutputSchema, 0.1) },
+    );
+    s.live = summary;
+    if (vendors.length) {
+      s.vendors.push(...vendors);
+      run.catalog = { ...run.catalog, vendors: [...run.catalog.vendors, ...vendors] };
+      run.catalogJson = sourcingForPrompt(s);
+    }
+    run.emit({ type: "log", agent: "validator", level: summary.error ? "warn" : vendors.length ? "success" : "info", message: liveMessage(summary) });
+  }
   const parts = [
-    s.city ? `${s.vendors.length} listed vendors in ${s.city}` : "no vendor listings for this city yet (vendors stay estimates)",
+    s.city ? `${s.vendors.filter((v) => !v.live).length} listed vendors in ${s.city}` : "no catalog vendor listings for this city yet",
+    s.live?.verified ? `${s.live.verified} verified live listing(s)` : "",
     `${s.products.length} listed products`,
     s.suggestedHamper ? `a starter hamper at ₹${Math.round(s.suggestedHamper.total).toLocaleString("en-IN")} of ₹${s.suggestedHamper.budget.toLocaleString("en-IN")} per hamper` : "",
   ].filter(Boolean);
+  if (!s.city && !s.live?.verified) parts.push("vendors stay estimates");
   run.emit({ type: "log", agent: "system", message: `Sourcing: ${parts.join(", ")}.` });
+}
+
+function liveMessage(l: LiveSummary): string {
+  if (l.error && !l.results) return `Live lookup unavailable (${l.error}); continuing with the catalog.`;
+  const dropped = l.dropped.length ? ` Dropped ${l.dropped.length}: ${l.dropped.slice(0, 3).join("; ")}${l.dropped.length > 3 ? "; …" : ""}.` : "";
+  return `Live lookup: ${l.queries} searches, ${l.results} pages read, scout proposed ${l.proposed}, code verified ${l.verified} (name, price and city found on the page).${dropped}${l.error ? ` Note: ${l.error}.` : ""}`;
 }
 
 /** Recompute every sourced amount from the catalog and report what changed. */
@@ -255,6 +285,7 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
   // Event Intelligence Profile: explicit category, else a best-effort guess from the event type
   const input: EventInput = { ...rawInput, category: rawInput.category ?? guessProfile(rawInput.eventType) };
   let llmCalls = 0;
+  let backupCalls = 0;
   const catalog = opts.catalog ?? getCatalog();
   const sourcing = buildSourcing(input, catalog);
   const emit: Run["emit"] = (e) => opts.emit({ ...e, t: now() - t0 } as OrchestrationEvent);
@@ -268,17 +299,28 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
     catalogJson: sourcingForPrompt(sourcing),
     emit,
     calls: () => llmCalls,
-    call: (agent, system, user, schema, temperature) => {
-      llmCalls++;
-      return generateStructured(opts.llm, { agent, system, user, schema, temperature }, (err) => {
+    call: async (agent, system, user, schema, temperature) => {
+      const onRepair = (err: string) => {
         llmCalls++;
-        emit({ type: "log", agent, level: "warn", message: `Output failed schema validation (${err.slice(0, 140)}). Asking for a corrected version.` });
-      });
+        emit({ type: "log", agent: agent === "scout" ? "system" : agent, level: "warn", message: `Output failed schema validation (${err.slice(0, 140)}). Asking for a corrected version.` });
+      };
+      const primary = agent === "scout" ? opts.scout : opts.llm;
+      if (!primary) throw new LLMError("No model configured for this step.", false);
+      llmCalls++;
+      try {
+        return await generateStructured(primary, { agent, system, user, schema, temperature }, onRepair);
+      } catch (err) {
+        if (agent === "scout" || !opts.backup || !(err instanceof LLMError) || !err.retryable) throw err;
+        backupCalls++;
+        llmCalls++;
+        emit({ type: "log", agent: "system", level: "warn", message: `${opts.llm.model} failed (${err.message}). Running this ${agent} step on the backup model ${opts.backup.model}.` });
+        return generateStructured(opts.backup, { agent, system, user, schema, temperature }, onRepair);
+      }
     },
   };
 
   const taskPlan = await planTasks(run);
-  sourceListings(run);
+  await sourceListings(run, { search: opts.search, enabled: Boolean(opts.search && opts.scout) && (input.liveLookup === true || !sourcing.city) });
   const tasks = taskPlan.tasks;
   const taskPlanJson = json(taskPlan);
   let plan = await draftPlan(run, taskPlanJson, tasks.length);
@@ -323,9 +365,9 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
     compromises,
     totals: budgetTotals(plan, input.budget),
     llmCalls: run.calls(),
-    model: opts.llm.model,
+    model: backupCalls ? `${opts.llm.model} + backup ${opts.backup!.model} (${backupCalls} step${backupCalls === 1 ? "" : "s"})` : opts.llm.model,
     durationMs: now() - t0,
-    sourcing: withCitedListings(sourcing, plan, catalog),
+    sourcing: withCitedListings(run.sourcing, plan, run.catalog),
   };
   emit({ type: "stage", stage: "final", agent: "system", message: statusReason });
   return result;

@@ -14,7 +14,9 @@ export function VendorsPanel({ r }: { r: PlanResult }) {
   const cited = new Set(r.plan.budget.lines.map((l) => l.sourceId).filter(Boolean));
   const [copied, setCopied] = useState("");
 
-  if (!r.sourcing?.city || vendors.length === 0) {
+  const city = r.sourcing?.city ?? r.sourcing?.live?.city;
+  const liveCount = vendors.filter((v) => v.live).length;
+  if (!r.sourcing || vendors.length === 0) {
     return (
       <p className="rounded-xl bg-paper px-4 py-3 text-ink-2 ring-1 ring-line">
         We don&apos;t have published vendor listings for {r.input.location ? `“${r.input.location}”` : "this location"} yet, so vendor costs in this plan are AI estimates. Real vendor prices are available for {SUPPORTED_CITIES.join(", ")}.
@@ -36,7 +38,8 @@ export function VendorsPanel({ r }: { r: PlanResult }) {
   return (
     <div className="space-y-6">
       <p className="text-ink-2">
-        Shortlisted from published listings in <strong className="text-ink">{r.sourcing.city}</strong>, cheapest first; venues that can&apos;t fit {r.input.guests} guests are left out. Prices are what each listing shows, not a quote: send a quote request to confirm for your dates.
+        Shortlisted from published listings in <strong className="text-ink">{city}</strong>, cheapest first; venues that can&apos;t fit {r.input.guests} guests are left out. Prices are what each listing shows, not a quote: send a quote request to confirm for your dates.
+        {liveCount > 0 && ` ${liveCount} came from a live web search during this plan: code kept them only because their name, price and city appear on the linked page.`}
       </p>
       {VENDOR_CATEGORIES.map((cat) => {
         const list = vendors.filter((v) => v.category === cat);
@@ -55,6 +58,7 @@ export function VendorsPanel({ r }: { r: PlanResult }) {
                       <a href={v.url} target="_blank" rel="noreferrer noopener" className="display text-lg font-bold hover:underline">
                         {v.name}
                       </a>
+                      {v.live && <span className="shrink-0 rounded-full bg-workhorse-soft px-2 py-0.5 text-xs font-bold text-workhorse">Live web result</span>}
                       {cited.has(v.id) && <span className="shrink-0 rounded-full bg-validator-soft px-2 py-0.5 text-xs font-bold text-validator">In your plan</span>}
                     </div>
                     <p className="mt-1 text-[15px]">
@@ -66,7 +70,7 @@ export function VendorsPanel({ r }: { r: PlanResult }) {
                     </p>
                     {v.notes && <p className="text-sm text-ink-2">{v.notes}</p>}
                     <p className="mt-1 text-xs text-ink-3">
-                      Source: {v.source} · checked {v.checkedOn}
+                      Source: {v.source} · {v.live ? "found" : "checked"} {v.checkedOn}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button onClick={() => copy(v)} className="rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-paper hover:opacity-90">

@@ -29,6 +29,7 @@ out.append("""# PROMPTS — runtime agent prompts
 |---|---|---|
 | v1.0 | Initial prompts | — |
 | v1.1 | Guest hours vs. venue availability defined in Workhorse **and** Critic; the budget task is covered by the budget section; critic forbidden from inventing facts and then flagging them | Birthday run: Workhorse invented a ₹0 line; critic invented a venue-access rule (`docs/runs/2026-12-09_birthday_v1.0-prompts.ndjson`) |
+| scout@1.0 | New helper prompt: reads live search results and extracts vendors with prices. Code keeps a listing only if its name, price and city appear on the cited page, and the link always comes from the search result | Occasio 2.0 live lookup (Tavily + Groq) |
 | v1.2 | Critic must converge (round ≥2 verifies fixes; new issues only if critical or caused by the revision). Revise prompt forbids duplicating items of non-revised tasks | Workshop run duplicated a speaker fee; critic kept moving the goalposts |
 
 ## Data flow
@@ -44,6 +45,7 @@ for title, path, keys in [
     ("Agent 1 — Mastermind", "lib/prompts/mastermind.ts", ["MASTERMIND_SYSTEM"]),
     ("Agent 2 — Workhorse", "lib/prompts/workhorse.ts", ["WORKHORSE_SYSTEM", "WORKHORSE_REVISE_SYSTEM"]),
     ("Agent 3 — Devil's Advocate", "lib/prompts/critic.ts", ["CRITIC_SYSTEM"]),
+    ("Helper — Scout (live lookup, open-weight model on Groq)", "lib/prompts/scout.ts", ["SCOUT_SYSTEM"]),
 ]:
     vals, ver, users = consts(path)
     out.append(f"\n## {title} (`{ver}`)\nSource: [`{path}`]({path})\n")

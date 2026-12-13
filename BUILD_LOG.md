@@ -89,4 +89,6 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 | Sourcing runs in code before the Workhorse; a `<catalog>` block goes into the prompts (v3.0) | Real options with zero extra model calls |
 | Code recomputes every cited amount and hamper unit cost after each draft and revision | First real Jaipur run: "₹56,000 → ₹21,000 (140 × ₹150 listed at BigBasket)" was corrected and logged |
 | Browser test: the hamper swap dropdown overflowed narrow cards | Made it full width inside the card |
+| Live lookup added: Tavily search → one scout call on an open-weight Groq model → code verification (name, price and city must be on the cited page; URL taken from the search result) | Live prices without letting a model invent vendors, prices or links |
+| Groq backup for Gemini: used only on retryable failures (rate limit, outage), logged in the feed and recorded in the result's model field | Keeps demos alive on the free Gemini tier without hiding which model did the work |
 

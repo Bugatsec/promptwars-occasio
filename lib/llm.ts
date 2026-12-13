@@ -5,10 +5,10 @@
  */
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { LLM_RETRY_DELAYS_MS, LLM_TIMEOUT_MS } from "./config";
+import { GROQ_RETRY_DELAYS_MS, GROQ_TIMEOUT_MS, LLM_RETRY_DELAYS_MS, LLM_TIMEOUT_MS } from "./config";
 
 export type GenerateRequest<T> = {
-  agent: "mastermind" | "workhorse" | "critic";
+  agent: "mastermind" | "workhorse" | "critic" | "scout";
   system: string;
   user: string;
   schema: z.ZodType<T>;
@@ -144,6 +144,68 @@ export class GeminiLLM implements LLM {
 
   complete(req: { system: string; user: string; jsonSchema: unknown; temperature: number }): Promise<string> {
     return this.callResilient(req.system, req.user, req.jsonSchema, req.temperature);
+  }
+}
+
+/**
+ * OpenAI-compatible chat endpoint (Groq by default) serving open-weight models. Used for the live-lookup
+ * scout and as the backup when Gemini is rate-limited. JSON mode; the schema goes in the system prompt and
+ * Zod still validates every response.
+ */
+export class OpenAICompatLLM implements LLM {
+  readonly model: string;
+  private apiKey: string;
+  private baseUrl: string;
+  private timeoutMs: number;
+  private fetchImpl: typeof fetch;
+
+  constructor(opts: { apiKey: string; model: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch }) {
+    if (!opts.apiKey) throw new LLMError("Missing API key for the backup model.", false);
+    this.apiKey = opts.apiKey;
+    this.model = opts.model;
+    this.baseUrl = (opts.baseUrl ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
+    this.timeoutMs = opts.timeoutMs ?? GROQ_TIMEOUT_MS;
+    this.fetchImpl = opts.fetchImpl ?? fetch;
+  }
+
+  /** Groq from env, or null when GROQ_API_KEY is not set (the feature then stays off). */
+  static fromEnv(modelVar: "GROQ_MODEL" | "GROQ_SCOUT_MODEL" = "GROQ_MODEL"): OpenAICompatLLM | null {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) return null;
+    const model = process.env[modelVar] || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    return new OpenAICompatLLM({ apiKey, model, baseUrl: process.env.GROQ_BASE_URL });
+  }
+
+  private async callOnce(system: string, user: string, temperature: number): Promise<string> {
+    const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` },
+      body: JSON.stringify({ model: this.model, temperature, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const text = data.choices?.[0]?.message?.content;
+    if (!text) throw new LLMError("Backup model returned an empty response.", true);
+    return text;
+  }
+
+  async complete(req: { system: string; user: string; jsonSchema: unknown; temperature: number }): Promise<string> {
+    const system = `${req.system}\n\n# RESPONSE FORMAT\nReply with ONE JSON object only (no prose, no code fences) that validates against this JSON Schema:\n${JSON.stringify(req.jsonSchema)}`;
+    let last: unknown;
+    for (const wait of GROQ_RETRY_DELAYS_MS) {
+      if (wait) await sleep(wait);
+      try {
+        return await this.callOnce(system, req.user, req.temperature);
+      } catch (err) {
+        last = err;
+        if (!isRetryable(err)) break;
+      }
+    }
+    const msg = String((last as Error)?.message ?? last);
+    console.error("[llm:openai-compat] call failed:", msg.slice(0, 300));
+    if (/401|403/.test(msg)) throw new LLMError("Backup model rejected the server's API key.", false);
+    throw new LLMError("Backup model is unavailable right now.", true);
   }
 }
 
