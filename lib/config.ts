@@ -37,11 +37,16 @@ export const HAMPER_UNIT_BOUNDS = { min: 150, max: 5000 } as const;
 
 /** Live lookup (Tavily search + an open-weight "scout" model on Groq) and the Groq backup for Gemini. */
 export const LIVE_LOOKUP = {
-  resultsPerQuery: 5, // Tavily results per vendor category
+  resultsPerQuery: 4, // Tavily results per vendor category (advanced search: 2 credits per query)
   searchTimeoutMs: 15_000, // per Tavily request
-  maxSnippetChars: 700, // per result, sent to the scout model
+  maxSnippetChars: 450, // per result: text around price mentions, sent to the scout model
+  maxResultsToScout: 12, // only results that show prices; keeps the scout request small (free tiers cap tokens/minute)
   maxPageChars: 20_000, // per result, kept for code verification of prices
   maxVendorsPerCategory: 3, // verified live vendors kept per category
 } as const;
 export const GROQ_TIMEOUT_MS = 60_000;
+/** Groq free tier allows 8,000 tokens/min per model; requests estimated above this are declined up front (override with GROQ_MAX_REQUEST_TOKENS on paid tiers). */
+export const GROQ_MAX_REQUEST_TOKENS = 7_000;
 export const GROQ_RETRY_DELAYS_MS = [0, 2000] as const;
+/** On a per-minute rate limit, wait for the time Groq asks for (once), up to this long. */
+export const GROQ_MAX_RATE_WAIT_MS = 35_000;

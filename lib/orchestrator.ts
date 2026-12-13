@@ -314,7 +314,13 @@ export async function runOrchestration(rawInput: EventInput, opts: OrchestratorO
         backupCalls++;
         llmCalls++;
         emit({ type: "log", agent: "system", level: "warn", message: `${opts.llm.model} failed (${err.message}). Running this ${agent} step on the backup model ${opts.backup.model}.` });
-        return generateStructured(opts.backup, { agent, system, user, schema, temperature }, onRepair);
+        try {
+          return await generateStructured(opts.backup, { agent, system, user, schema, temperature }, onRepair);
+        } catch (backupErr) {
+          backupCalls--;
+          emit({ type: "log", agent: "system", level: "warn", message: `The backup model could not take this step either (${String((backupErr as Error)?.message ?? backupErr).slice(0, 160)}).` });
+          throw err; // report the primary model's failure, which is the real cause
+        }
       }
     },
   };

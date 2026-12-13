@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nameAppearsIn, normalizeNumbers, priceAppearsIn } from "@/lib/live/verify";
+import { isSpecificName, nameAppearsIn, normalizeNumbers, priceAppearsIn } from "@/lib/live/verify";
 import { type ScoutOutput, liveLookup, verifyListings } from "@/lib/live";
 import { type SearchResult, tavilySearch } from "@/lib/live/search";
 import { LLMError, OpenAICompatLLM } from "@/lib/llm";
@@ -62,6 +62,42 @@ describe("verifyListings (code decides what a model may claim)", () => {
     expect(v.capacity).toBeUndefined(); // 1000 is not on the page (it says 800)
     expect(v.id).toMatch(/^v_live_indore_annapurna_caterers$/);
     expect(v.source).toBe("Live search: example.com");
+  });
+});
+
+describe("stricter live checks (from the first real Indore run)", () => {
+  const far = "Royal Orchid Caterers, Indore. Great food and service. " + "Lorem ipsum dolor sit amet. ".repeat(30) + "Other vendor: ₹450 per plate.";
+  const listing = [
+    page("Indore venues", "Banquet Hall, Indore. ₹350 per plate. Seats 50."),
+    page("Royal Orchid", far),
+    page("Sunrise Lawn Indore", "Sunrise Lawn, Indore. Veg ₹700 per plate. Capacity 120 guests."),
+    page("Patel Caterers Indore", "Patel Caterers, Indore. Veg ₹300 per plate. Served 30000 guests so far."),
+  ];
+  const { vendors, dropped } = verifyListings(
+    [
+      { resultIndex: 1, name: "Banquet Hall", category: "venue", priceType: "per_plate", priceMin: 350, notes: "" },
+      { resultIndex: 2, name: "Royal Orchid Caterers", category: "caterer", priceType: "per_plate", priceMin: 450, notes: "" },
+      { resultIndex: 3, name: "Sunrise Lawn", category: "venue", priceType: "per_plate", priceMin: 700, capacity: 120, notes: "" },
+      { resultIndex: 4, name: "Patel Caterers", category: "caterer", priceType: "per_plate", priceMin: 300, capacity: 30000, notes: "" },
+    ],
+    listing,
+    "Indore",
+    TODAY,
+    250,
+  );
+  it("drops directory headings, prices that belong to someone else, and venues too small for the guests", () => {
+    expect(dropped.join(" | ")).toMatch(/Banquet Hall: generic name/);
+    expect(dropped.join(" | ")).toMatch(/Royal Orchid Caterers: price 450 not next to the name/);
+    expect(dropped.join(" | ")).toMatch(/Sunrise Lawn: venue holds 120, fewer than 250 guests/);
+  });
+  it("rejects page headings seen in the live Lucknow run, keeps real names", () => {
+    for (const h of ["Best 40 Banquet Halls in Butler Colony", "Affordable Venues in Sarojini Nagar", "Vegetarian Catering Services in Lucknow", "20 Best Wedding Venues in Lucknow", "Venues under ₹1500"])
+      expect(isSpecificName(h, "Lucknow"), h).toBe(false);
+    for (const n of ["Vinayak Banquet & Party Hall", "Goswami Caterer", "Shree Events and Caterers", "Patel Caters and Events"]) expect(isSpecificName(n, "Lucknow"), n).toBe(true);
+  });
+  it("ignores capacity for non-venues", () => {
+    expect(vendors.map((v) => v.name)).toEqual(["Patel Caterers"]);
+    expect(vendors[0].capacity).toBeUndefined();
   });
 });
 

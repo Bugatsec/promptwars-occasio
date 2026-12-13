@@ -91,4 +91,10 @@ I forwarded an organiser message: Cloud Run is allowed and gives roughly 5 bonus
 | Browser test: the hamper swap dropdown overflowed narrow cards | Made it full width inside the card |
 | Live lookup added: Tavily search → one scout call on an open-weight Groq model → code verification (name, price and city must be on the cited page; URL taken from the search result) | Live prices without letting a model invent vendors, prices or links |
 | Groq backup for Gemini: used only on retryable failures (rate limit, outage), logged in the feed and recorded in the result's model field | Keeps demos alive on the free Gemini tier without hiding which model did the work |
+| Real keys added. Tavily `include_raw_content: "text"` returned no page text → switched to `true` + advanced search | Code needs the page text to verify prices |
+| Groq retired Llama 3.3 70B on this account; chose open-weight `gpt-oss-120b` (backup) and `gpt-oss-20b` (scout) | Best structured-JSON models available on the free tier |
+| Groq free tier = 8,000 tokens/min per model: the first scout request (~6.8k tokens) hit it | Scout now sees only price-bearing excerpts of ≤12 pages; backup declines requests estimated over 7,000 tokens and honours Groq's retry-after once (≤35 s) |
+| First real Indore run kept "Venue Hotel", "Banquet Hall", a caterer "for 30,000 guests" | New code rules: specific-name check, price must be within ~300 chars of the name, capacity only for venues and only if written by the name, venues smaller than the guest count dropped |
+| Live Lucknow run on Cloud Run kept "Best 40 Banquet Halls in Butler Colony" | Heading-pattern rule ("Best/Top/N … in X", "under ₹…"); re-run kept only real profiles (Vinayak Banquet & Party Hall, Dastarkhwan Caterers, Buffet and Bows) |
+| Real backup run (Gemini failures simulated for Mastermind and Critic): 4 steps completed on `gpt-oss-120b`, each switch logged | Workhorse stayed on Gemini; result model field records "+ backup (4 steps)" |
 

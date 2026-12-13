@@ -2,7 +2,7 @@
 
 Every result below comes from an actual run on 9 Dec 2026. Raw event streams from the real runs are in [`docs/runs/`](docs/runs/).
 
-## 1. Automated tests (`npm test`, Vitest, mocked LLM): **96 / 96 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
+## 1. Automated tests (`npm test`, Vitest, mocked LLM): **116 / 116 passing** (incl. Occasio 2.0 catalog, hamper builder, catalog rules, .ics)
 
 Also: `tests/route-stream.test.ts` (2: full NDJSON stream with stages in order ending in a computed verdict; mid-run model failure ends in a retryable error with no plan) · `tests/components.test.tsx` (6: wizard validation with aria-invalid, example to Review to submit, occasion radios; dashboard User vs Judge tabs, arrow-key tab navigation, verdict status) · `tests/storage-export.test.ts` (3).
 
@@ -108,4 +108,12 @@ axe-core 4 (WCAG 2.0/2.1 A + AA) on `/`, `/occasions`, `/how-it-works`, `/team`,
 | Pune college fest, 400 guests | Pune vendors sourced | ✅ 13 vendors; caterer cited at ₹200/plate × 400. Verdict **unresolved**: the critic held that 2 h for judging 80–100 teams is too short (honest, unrelated to pricing) |
 | Birthday in Bhopal (city not in catalog) | Vendors fall back to estimates, products still sourced | ✅ "no vendor listings for this city yet"; 4 product lines cited (balloons, lights, plates, return gifts), all exact |
 | UI: Jaipur 3-day wedding example | Badges, Vendors tab, swap recompute | ✅ "₹18,85,000 of ₹22,05,950 backed by real listings"; swapping a hamper item recomputed 140 × ₹310 = ₹43,400; 2 amounts corrected to listed prices in the feed |
+
+## Live lookup and Groq backup (14 Dec 2026, real keys)
+| Scenario | Expected | Actual |
+|---|---|---|
+| Indore wedding (not in catalog), local | Search 4 categories, scout once, keep only verified vendors | ✅ 16 pages, scout proposed 11, code kept 3 caterers and dropped 7 (headings, prices not by the name); spot-check: the Goswami Caterer page shows "Veg Price ₹ 200 per plate" |
+| Lucknow wedding, live on Cloud Run | Same, deployed | ✅ kept Vinayak Banquet & Party Hall (₹500/plate), Dastarkhwan Caterers, Buffet and Bows (from ₹80,000); plan cited 2 of them at verified prices. Verdict: feasible with compromises |
+| Gemini fails on Mastermind and Critic (simulated) with real Groq backup | Those steps rerun on gpt-oss-120b and are logged; Workhorse stays on Gemini | ✅ 4 backup steps, one 24 s wait for Groq's per-minute limit, model field "gemini-3.5-flash-lite + backup openai/gpt-oss-120b (4 steps)" |
+| Non-retryable Gemini error (bad key) | No backup; the real error is reported | ✅ (unit test) |
 

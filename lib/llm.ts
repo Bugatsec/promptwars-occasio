@@ -5,7 +5,7 @@
  */
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { GROQ_RETRY_DELAYS_MS, GROQ_TIMEOUT_MS, LLM_RETRY_DELAYS_MS, LLM_TIMEOUT_MS } from "./config";
+import { GROQ_MAX_RATE_WAIT_MS, GROQ_MAX_REQUEST_TOKENS, GROQ_RETRY_DELAYS_MS, GROQ_TIMEOUT_MS, LLM_RETRY_DELAYS_MS, LLM_TIMEOUT_MS } from "./config";
 
 export type GenerateRequest<T> = {
   agent: "mastermind" | "workhorse" | "critic" | "scout";
@@ -78,7 +78,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function isRetryable(err: unknown): boolean {
   const s = String((err as { status?: number })?.status ?? "") + " " + String((err as Error)?.message ?? err);
-  return /429|500|502|503|504|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|timeout|aborted|fetch failed|ECONNRESET/i.test(s);
+  return /429|500|502|503|504|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|timeout|aborted|fetch failed|ECONNRESET|json_validate_failed/i.test(s);
 }
 
 export class GeminiLLM implements LLM {
@@ -158,21 +158,24 @@ export class OpenAICompatLLM implements LLM {
   private baseUrl: string;
   private timeoutMs: number;
   private fetchImpl: typeof fetch;
+  readonly maxRequestTokens: number;
 
-  constructor(opts: { apiKey: string; model: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch }) {
+  constructor(opts: { apiKey: string; model: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; maxRequestTokens?: number }) {
     if (!opts.apiKey) throw new LLMError("Missing API key for the backup model.", false);
     this.apiKey = opts.apiKey;
     this.model = opts.model;
     this.baseUrl = (opts.baseUrl ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
     this.timeoutMs = opts.timeoutMs ?? GROQ_TIMEOUT_MS;
     this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.maxRequestTokens = opts.maxRequestTokens ?? (Number(process.env.GROQ_MAX_REQUEST_TOKENS) || GROQ_MAX_REQUEST_TOKENS);
   }
 
   /** Groq from env, or null when GROQ_API_KEY is not set (the feature then stays off). */
   static fromEnv(modelVar: "GROQ_MODEL" | "GROQ_SCOUT_MODEL" = "GROQ_MODEL"): OpenAICompatLLM | null {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return null;
-    const model = process.env[modelVar] || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    // Open-weight defaults on Groq: a larger model for backup planning, a faster one for the scout.
+    const model = process.env[modelVar] || (modelVar === "GROQ_SCOUT_MODEL" ? "openai/gpt-oss-20b" : process.env.GROQ_MODEL || "openai/gpt-oss-120b");
     return new OpenAICompatLLM({ apiKey, model, baseUrl: process.env.GROQ_BASE_URL });
   }
 
@@ -180,20 +183,30 @@ export class OpenAICompatLLM implements LLM {
     const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` },
-      body: JSON.stringify({ model: this.model, temperature, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+      body: JSON.stringify({ model: this.model, temperature, response_format: { type: "json_object" }, ...(this.model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}), messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+      // Groq says how long to wait on a per-minute limit ("retry-after" header or "try again in 24.1s")
+      const secs = Number(res.headers.get("retry-after")) || Number(detail.match(/try again in ([\d.]+)s/)?.[1]) || 0;
+      throw Object.assign(new Error(`HTTP ${res.status} ${detail}`), { status: res.status, retryAfterMs: Math.ceil(secs * 1000) });
+    }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const text = data.choices?.[0]?.message?.content;
-    if (!text) throw new LLMError("Backup model returned an empty response.", true);
+    if (!text) throw new LLMError(`${this.model} returned an empty response.`, true);
     return text;
   }
 
   async complete(req: { system: string; user: string; jsonSchema: unknown; temperature: number }): Promise<string> {
     const system = `${req.system}\n\n# RESPONSE FORMAT\nReply with ONE JSON object only (no prose, no code fences) that validates against this JSON Schema:\n${JSON.stringify(req.jsonSchema)}`;
+    // ~4 characters per token; decline up front instead of burning the per-minute quota on a request that cannot fit.
+    const estimate = Math.round((system.length + req.user.length) / 4);
+    if (estimate > this.maxRequestTokens) throw new LLMError(`request is about ${estimate.toLocaleString("en-IN")} tokens, over this model's ${this.maxRequestTokens.toLocaleString("en-IN")}-token limit`, false);
     let last: unknown;
-    for (const wait of GROQ_RETRY_DELAYS_MS) {
+    for (const base of GROQ_RETRY_DELAYS_MS) {
+      const asked = (last as { retryAfterMs?: number } | undefined)?.retryAfterMs ?? 0;
+      const wait = base && asked > base && asked <= GROQ_MAX_RATE_WAIT_MS ? asked + 500 : base;
       if (wait) await sleep(wait);
       try {
         return await this.callOnce(system, req.user, req.temperature);
@@ -204,8 +217,8 @@ export class OpenAICompatLLM implements LLM {
     }
     const msg = String((last as Error)?.message ?? last);
     console.error("[llm:openai-compat] call failed:", msg.slice(0, 300));
-    if (/401|403/.test(msg)) throw new LLMError("Backup model rejected the server's API key.", false);
-    throw new LLMError("Backup model is unavailable right now.", true);
+    if (/401|403/.test(msg)) throw new LLMError(`${this.model} rejected the server's API key.`, false);
+    throw new LLMError(/429/.test(msg) ? `${this.model} rate limit reached` : `${this.model} is unavailable right now`, true);
   }
 }
 

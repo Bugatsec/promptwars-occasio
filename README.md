@@ -16,7 +16,7 @@
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod_4-3E67B1?logo=zod&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-96_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-116_passing-6E9F18?logo=vitest&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-FFF312?logo=framer&logoColor=black)
 
 </div>
@@ -116,8 +116,8 @@ Occasio is a web app where you describe an occasion (what, when, how many guests
 - 🎁 **Branded hampers you can edit**: real items with links; **swap** any item and totals recompute instantly in the browser.
 - 📇 **Vendors tab**: a shortlist per category with price range, capacity and source, plus a **Request a quote** message (copy or email draft).
 - 📅 **Calendar export (.ics)** of the schedule and checklist deadlines.
-- 🌐 **Live vendor lookup (optional)**: Tavily web search + an open-weight **scout** model on Groq read current listings for any city. Code keeps a vendor only if its **name, price and city appear on the linked page**, and the link always comes from the search result, never from a model. Live vendors get a "Live" badge.
-- 🛟 **Backup model**: if Gemini is rate-limited mid-plan, that one step runs on an open-weight model on Groq, and the feed says so. Gemini remains the primary planner for all three agents.
+- 🌐 **Live vendor lookup (optional)**: Tavily web search + an open-weight **scout** model (`gpt-oss-20b` on Groq) read current listings for any city. Code keeps a vendor only if it has a **specific name** (not a page heading like "Best 40 Banquet Halls in…"), its **price is written next to its name** on the linked page, and the page mentions the city; venue capacity counts only when it's on the page and fits your guests. The link always comes from the search result, never from a model. Live vendors get a "Live" badge.
+- 🛟 **Backup model**: if Gemini fails with a rate limit or outage mid-plan, that step reruns on open-weight `gpt-oss-120b` on Groq, and the feed says so. Gemini remains the primary planner for all three agents.
 
 > **Honesty note:** listing prices are what each public page showed on the date given. They are **not quotations**: Occasio drafts the quote request for you to send. Cities outside the catalog fall back to clearly labelled AI estimates. Check links with `node scripts/verify-catalog.mjs`.
 
@@ -345,7 +345,7 @@ type OrchestrationEvent =
 | AI | **Google Gemini** via `@google/genai` | JSON-schema constrained output; Flash-Lite is fast enough for a 7-call loop |
 | Validation | **Zod 4** | One schema for the API, LLM output and the Gemini response schema |
 | Charts | **Recharts** | Budget donut (lazy-loaded) |
-| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 96 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
+| Testing & lint | **Vitest** · Testing Library · **ESLint** · axe-core | 116 tests (mocked LLM for the agent loop), 90.6% backend line coverage, automated WCAG audit |
 | Hosting | **Docker** → **Google Cloud Run** (`asia-south1`) | Scales to zero; capped at 2 instances |
 | Tooling | **sharp** · headless **Chromium** (DevTools Protocol) | Pre-resized images; real screenshots and the demo GIF in this README |
 
@@ -484,7 +484,7 @@ Details and honest notes: [SKILLS.md](SKILLS.md).
 - **Browser testing** on desktop, ~1000 px and 375 px mobile: fixed horizontal overflow, an SSR hydration mismatch, and a stale-chunk dev issue.
 
 ```bash
-npm test               # 96 tests
+npm test               # 116 tests
 npm run test:coverage  # coverage report
 npm run lint           # ESLint, zero warnings
 npm run typecheck
@@ -549,6 +549,8 @@ gcloud run deploy occasio --source . --region asia-south1 --allow-unauthenticate
 - The rate limiter is in memory per instance (a cost guard, not a security boundary).
 - Plans are stored only in this browser.
 - Profiles other than Indian wedding are intentionally lightweight.
+- Groq's free tier allows 8,000 tokens per minute per model: the backup comfortably covers Mastermind and Devil's Advocate steps (waiting up to 35 s once if asked), but a full Workhorse plan is usually too large, so it is declined up front and Gemini's error is reported.
+- Live lookup is deliberately strict, so it often keeps only 2–4 vendors per city; a price next to a name is strong evidence, not proof that it is current. The price *type* (per plate vs. package) is the scout's reading.
 - Live lookup depends on free tiers (Tavily, Groq) and adds a model call; when keys are missing or quotas run out, Occasio falls back to the catalog. A price that appears on a page is not proof that it is current.
 - The catalog is a hand-checked snapshot (14 Dec 2026), not a live feed: prices change, listings disappear, and coverage is 7 cities. Live search grounding needs a paid Gemini tier and is designed for, not built.
 

@@ -14,7 +14,7 @@ export function tavilySearch(apiKey: string, fetchImpl: typeof fetch = fetch): S
     const res = await fetchImpl("https://api.tavily.com/search", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ query, search_depth: "basic", max_results: LIVE_LOOKUP.resultsPerQuery, include_raw_content: "text", include_answer: false, country: "india" }),
+      body: JSON.stringify({ query, search_depth: "advanced", chunks_per_source: 3, max_results: LIVE_LOOKUP.resultsPerQuery, include_raw_content: true, include_answer: false, country: "india" }),
       signal: AbortSignal.timeout(LIVE_LOOKUP.searchTimeoutMs),
     });
     if (!res.ok) throw new Error(`Search failed: HTTP ${res.status}`);
