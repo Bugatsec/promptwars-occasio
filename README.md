@@ -45,9 +45,9 @@
 8. [User journey](#8-user-journey)
 9. [System architecture](#9-system-architecture)
 10. [How it works: under the hood](#10-how-it-works--under-the-hood)
-   - Agent orchestration
-   - Agent communication
-   - Feedback & self-correction loop
+    - Agent orchestration
+    - Agent communication
+    - Feedback & self-correction loop
 11. [Validation & reliability](#11-validation--reliability)
 12. [API reference](#12-api-reference)
 13. [Technology stack](#13-technology-stack)
